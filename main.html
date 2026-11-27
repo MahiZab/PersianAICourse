@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+<title>Mind Map — Multi · MahiZab</title>
+<meta name="author" content="MahiZab">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f1f5f9; --bg-panel:#fff; --bg-header:#0f172a; --bg-canvas:#f8fafc;
+    --bg-input:#fff; --text:#0f172a; --text-muted:#64748b; --text-header:#f1f5f9;
+    --border:#e2e8f0; --border-strong:#cbd5e1; --accent:#2563eb; --accent-hover:#1d4ed8;
+    --danger:#dc2626; --danger-hover:#b91c1c; --success:#10b981; --warning:#f59e0b;
+    --purple:#8b5cf6;
+    --shadow-md:0 4px 12px rgba(0,0,0,.08); --shadow-lg:0 20px 40px rgba(0,0,0,.15);
+  }
+  body.dark {
+    --bg:#0b1220; --bg-panel:#1e293b; --bg-header:#020617; --bg-canvas:#0f172a;
+    --bg-input:#0f172a; --text:#e2e8f0; --text-muted:#94a3b8; --text-header:#f1f5f9;
+    --border:#334155; --border-strong:#475569; --accent:#3b82f6; --accent-hover:#60a5fa;
+    --danger:#ef4444; --danger-hover:#f87171; --success:#34d399; --warning:#fbbf24;
+    --purple:#a78bfa;
+    --shadow-md:0 4px 12px rgba(0,0,0,.4); --shadow-lg:0 20px 40px rgba(0,0,0,.6);
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; font-family:"Vazirmatn",Tahoma,system-ui,-apple-system,"Segoe UI",sans-serif;
+    overflow:hidden; background:var(--bg); color:var(--text); }
+  body { display:flex; flex-direction:column; }
+
+  /* HEADER */
+  header { background:var(--bg-header); color:var(--text-header); padding:8px 12px;
+    display:flex; flex-wrap:wrap; gap:6px; align-items:center; flex-shrink:0;
+    box-shadow:var(--shadow-md); z-index:10; }
+  header h1 { font-size:14px; margin:0 10px 0 0; font-weight:700; letter-spacing:.3px;
+    display:flex; align-items:center; gap:6px; }
+  header h1::before { content:"🧠"; font-size:16px; }
+  .grp { display:flex; gap:4px; padding-right:6px; border-right:1px solid #334155; flex-wrap:wrap; }
+  .grp:last-of-type { border-right:none; }
+  button { font:inherit; font-size:12.5px; padding:6px 10px; border-radius:6px;
+    border:1px solid transparent; background:#374151; color:#e5e7eb;
+    cursor:pointer; transition:all .15s; display:inline-flex; align-items:center; gap:4px; }
+  button:hover { background:#4b5563; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  button.primary { background:var(--accent); color:#fff; }
+  button.primary:hover { background:var(--accent-hover); }
+  button.danger { background:var(--danger); color:#fff; }
+  button.danger:hover { background:var(--danger-hover); }
+  button.active { background:var(--purple); color:#fff; }
+  button.icon { padding:6px 8px; font-size:14px; }
+  header .spacer { flex:1 1 auto; }
+  #searchInput { font:inherit; font-size:12.5px; padding:6px 10px; border-radius:6px;
+    border:1px solid #374151; background:#1f2937; color:#e5e7eb; width:160px; transition:all .15s; }
+  #searchInput:focus { outline:none; border-color:var(--accent); background:#111827;
+    box-shadow:0 0 0 2px rgba(59,130,246,.3); }
+  #searchInput::placeholder { color:#94a3b8; }
+  #searchCount { font-size:11px; color:#94a3b8; min-width:44px; text-align:center; }
+
+  /* TAB BAR */
+  #tabBar { background:var(--bg-panel); border-bottom:1px solid var(--border);
+    display:flex; align-items:stretch; flex-shrink:0; min-height:38px;
+    box-shadow:0 1px 3px rgba(0,0,0,.04); z-index:8; }
+  #tabList { flex:1 1 auto; display:flex; overflow-x:auto; scrollbar-width:thin; }
+  #tabList::-webkit-scrollbar { height:6px; }
+  #tabList::-webkit-scrollbar-thumb { background:var(--border-strong); border-radius:3px; }
+  .tab { display:flex; align-items:center; padding:0 4px 0 14px; gap:6px;
+    border-right:1px solid var(--border); cursor:pointer; user-select:none;
+    font-size:13px; color:var(--text-muted); white-space:nowrap;
+    transition:background .15s, color .15s; min-width:0; position:relative; flex-shrink:0; }
+  .tab:hover { background:var(--bg); color:var(--text); }
+  .tab.active { background:var(--bg-canvas); color:var(--text); font-weight:600; }
+  .tab.active::after { content:""; position:absolute; left:0; right:0; bottom:0;
+    height:2px; background:var(--accent); }
+  .tab .tab-name { padding:9px 0; max-width:180px; overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap; }
+  .tab .tab-count { font-size:10.5px; background:var(--border); color:var(--text-muted);
+    padding:1px 6px; border-radius:999px; font-weight:500; }
+  .tab.active .tab-count { background:var(--accent); color:#fff; }
+  .tab .tab-close { width:20px; height:20px; border-radius:4px; border:none;
+    background:transparent; color:var(--text-muted); padding:0;
+    display:flex; align-items:center; justify-content:center; font-size:14px;
+    opacity:0; transition:opacity .15s, background .15s; }
+  .tab:hover .tab-close, .tab.active .tab-close { opacity:1; }
+  .tab .tab-close:hover { background:var(--danger); color:#fff; }
+  #btnNewTab { margin:5px 8px 5px 4px; padding:4px 10px; font-size:14px; font-weight:700;
+    background:transparent; color:var(--text-muted); border:1px dashed var(--border-strong);
+    border-radius:6px; align-self:center; }
+  #btnNewTab:hover { background:var(--accent); color:#fff; border-color:var(--accent);
+    border-style:solid; }
+
+  /* MAIN */
+  #main { flex:1 1 auto; display:flex; min-height:0; position:relative; }
+  #chart { flex:1 1 auto; min-width:0; cursor:grab; touch-action:none; user-select:none;
+    background:var(--bg-canvas); }
+  #chart:active { cursor:grabbing; }
+  body.connect-mode #chart { cursor:crosshair; }
+
+  .link { fill:none; stroke:var(--text-muted); stroke-width:1.6; }
+  .link.extra {
+    stroke:var(--purple); stroke-dasharray:6 4; stroke-width:2;
+    transition:stroke-width .15s, opacity .15s;
+  }
+  .link.extra:hover { stroke-width:3; opacity:1; }
+
+  .node { cursor:grab; }
+  .node.dragging { cursor:grabbing; }
+  body.connect-mode .node { cursor:crosshair; }
+  .node circle.main { transition:fill .2s, stroke .2s; }
+  .node text { font-family:"Vazirmatn",Tahoma,system-ui,sans-serif; font-size:13px;
+    pointer-events:none; user-select:none; }
+  .node.required text { font-weight:700; }
+  .node.optional text { font-weight:400; }
+  .node circle.progress { pointer-events:none; opacity:.85; }
+  .node circle.noteDot { pointer-events:none; }
+  .node.search-match circle.main { fill:#fef08a; stroke:#eab308; stroke-width:3; }
+  body.dark .node.search-match circle.main { fill:#422006; stroke:#eab308; }
+  .node.connect-source circle.main {
+    stroke:var(--purple) !important;
+    stroke-width:4 !important;
+    filter:drop-shadow(0 0 8px var(--purple));
+  }
+
+  /* SIDEBAR */
+  #sidebar { flex:0 0 340px; width:340px; background:var(--bg-panel);
+    border-left:1px solid var(--border); display:flex; flex-direction:column;
+    transition:margin .25s ease; box-shadow:-2px 0 8px rgba(0,0,0,.03); z-index:6; }
+  #sidebar.hidden { margin-right:-340px; }
+  #sidebarHeader { padding:10px 14px; border-bottom:1px solid var(--border);
+    font-size:13px; font-weight:600; background:var(--bg);
+    display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  #sidebarHeader .badge { padding:2px 8px; border-radius:999px; background:var(--border);
+    color:var(--text-muted); font-size:10.5px; font-weight:500; }
+  #sidebarHeader .close-btn { margin-left:auto; background:none; color:var(--text-muted);
+    border:none; cursor:pointer; font-size:18px; padding:0 4px; line-height:1; }
+  #sidebarHeader .close-btn:hover { color:var(--text); }
+  #sidebarBody { flex:1 1 auto; overflow-y:auto; padding:14px; }
+  #sidebarBody .empty { color:var(--text-muted); font-size:13px; text-align:center;
+    padding:50px 12px; line-height:1.6; }
+  #sidebarBody .empty::before { content:"👈"; display:block; font-size:36px;
+    margin-bottom:12px; opacity:.4; }
+  .field { margin-bottom:14px; }
+  .field label { display:block; font-size:10.5px; text-transform:uppercase;
+    letter-spacing:.6px; color:var(--text-muted); font-weight:700; margin-bottom:6px; }
+  .field input[type="text"], .field textarea { width:100%; padding:8px 10px;
+    font:inherit; font-size:13px; border:1px solid var(--border-strong); border-radius:6px;
+    background:var(--bg-input); color:var(--text); transition:border-color .15s, box-shadow .15s; }
+  .field textarea { resize:vertical; min-height:120px; line-height:1.55; font-family:inherit; }
+  .field input:focus, .field textarea:focus { outline:none; border-color:var(--accent);
+    box-shadow:0 0 0 2px rgba(37,99,235,.15); }
+  .status-btns { display:flex; gap:6px; }
+  .status-btns button { flex:1; padding:7px 6px; font-size:11.5px; background:var(--bg);
+    border:1px solid var(--border-strong); color:var(--text-muted); }
+  .status-btns button:hover { background:var(--border); }
+  .status-btns button.active[data-status="todo"] { background:#dbeafe; color:#1e40af; border-color:#2563eb; }
+  .status-btns button.active[data-status="doing"] { background:#fef3c7; color:#92400e; border-color:#f59e0b; }
+  .status-btns button.active[data-status="done"] { background:#d1fae5; color:#065f46; border-color:#10b981; }
+  body.dark .status-btns button.active[data-status="todo"] { background:#1e3a8a; color:#93c5fd; }
+  body.dark .status-btns button.active[data-status="doing"] { background:#422006; color:#fcd34d; }
+  body.dark .status-btns button.active[data-status="done"] { background:#064e3b; color:#6ee7b7; }
+  .requirement-control { display:flex; gap:8px; }
+  .requirement-control button { flex:1; justify-content:center; background:var(--bg); color:var(--text);
+    border:1px solid var(--border-strong); padding:8px 6px; }
+  .requirement-control button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .requirement-control button.active[data-requirement="required"] { background:#fee2e2; color:#991b1b; border-color:#dc2626; font-weight:700; }
+  .requirement-control button.active[data-requirement="optional"] { background:#dbeafe; color:#1e40af; border-color:#2563eb; font-weight:700; }
+  body.dark .requirement-control button.active[data-requirement="required"] { background:#7f1d1d; color:#fecaca; border-color:#f87171; }
+  body.dark .requirement-control button.active[data-requirement="optional"] { background:#1e3a8a; color:#bfdbfe; border-color:#60a5fa; }
+  .requirement-legend { color:var(--text-muted); font-size:11px; margin-top:5px; line-height:1.5; }
+  .color-picker { display:flex; gap:6px; flex-wrap:wrap; }
+  .color-option { width:24px; height:24px; border-radius:50%; cursor:pointer;
+    border:2px solid transparent; transition:all .15s; display:flex; align-items:center;
+    justify-content:center; font-size:12px; color:var(--text-muted); background:var(--bg); }
+  .color-option:hover { transform:scale(1.15); }
+  .color-option.active { border-color:var(--text); box-shadow:0 0 0 2px var(--bg);
+    transform:scale(1.15); }
+  .notes-tabs { display:flex; gap:2px; margin-bottom:8px; }
+  .notes-tabs button { font-size:11px; padding:4px 10px; background:transparent;
+    color:var(--text-muted); border:none; border-bottom:2px solid transparent; border-radius:0; }
+  .notes-tabs button:hover { background:transparent; color:var(--text); }
+  .notes-tabs button.active { color:var(--accent); border-bottom-color:var(--accent); }
+  .notes-preview { font-size:12.5px; line-height:1.6; color:var(--text);
+    padding:10px 12px; background:var(--bg); border:1px solid var(--border);
+    border-radius:6px; min-height:120px; }
+  .notes-preview:empty::before { content:"(empty)"; color:var(--text-muted); font-style:italic; }
+  .notes-preview h1,.notes-preview h2,.notes-preview h3,.notes-preview h4 {
+    margin:10px 0 6px; font-size:14px; line-height:1.3; }
+  .notes-preview h1 { font-size:16px; } .notes-preview h2 { font-size:15px; }
+  .notes-preview p { margin:6px 0; }
+  .notes-preview ul { margin:6px 0; padding-left:20px; }
+  .notes-preview li { margin:2px 0; }
+  .notes-preview code { background:var(--border); padding:1px 5px; border-radius:3px;
+    font-size:.9em; font-family:ui-monospace,monospace; }
+  .notes-preview pre { background:var(--border); padding:8px 10px; border-radius:5px;
+    overflow-x:auto; font-size:11.5px; }
+  .notes-preview pre code { background:transparent; padding:0; }
+  .notes-preview a { color:var(--accent); text-decoration:underline; }
+  .notes-preview blockquote { border-left:3px solid var(--accent); margin:8px 0;
+    padding:2px 10px; color:var(--text-muted); }
+  .meta { font-size:11px; color:var(--text-muted); padding:10px 0;
+    border-top:1px dashed var(--border); margin-top:10px;
+    display:flex; flex-wrap:wrap; gap:10px; }
+  .meta span { display:inline-flex; align-items:center; gap:3px; }
+  .sidebar-actions { display:flex; gap:6px; margin-top:12px; }
+  .sidebar-actions button { flex:1; font-size:12px; padding:8px; }
+
+  /* FLOATING: STATS */
+  #stats { position:fixed; bottom:30px; right:352px; background:var(--bg-panel);
+    border:1px solid var(--border); border-radius:10px; padding:10px 14px;
+    box-shadow:var(--shadow-md); font-size:11.5px; color:var(--text-muted);
+    display:flex; gap:14px; transition:right .25s ease; z-index:5; }
+  #stats.hidden-sidebar { right:16px; }
+  #stats span { display:flex; flex-direction:column; align-items:center; gap:1px; }
+  #stats b { font-size:16px; color:var(--text); font-weight:700; }
+
+  /* FOOTER */
+  #appFooter {
+    flex-shrink: 0;
+    background: var(--bg-panel);
+    color: var(--text-muted);
+    font-size: 10.5px;
+    padding: 5px 12px calc(5px + env(safe-area-inset-bottom, 0px));
+    text-align: center;
+    border-top: 1px solid var(--border);
+    letter-spacing: .3px;
+    z-index: 4;
+    user-select: none;
+  }
+  #appFooter .heart { color: #ef4444; }
+  #appFooter .author { color: var(--text); font-weight: 600; }
+  body.dark #appFooter .author { color: var(--text-header); }
+
+  /* MODALS */
+  #modalOverlay, #helpOverlay, #importOverlay {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.55);
+    align-items:center; justify-content:center; z-index:100; backdrop-filter:blur(3px); }
+  #modalOverlay.show, #helpOverlay.show, #importOverlay.show { display:flex; }
+  .modal { background:var(--bg-panel); border-radius:12px; padding:22px;
+    width:380px; max-width:92vw; box-shadow:var(--shadow-lg);
+    max-height:85vh; overflow-y:auto; color:var(--text); }
+  .modal h3 { margin:0 0 14px; font-size:15px; color:var(--text); }
+  .modal input, .modal textarea { width:100%; padding:9px 11px; font:inherit; font-size:14px;
+    border:1px solid var(--border-strong); border-radius:6px; margin-bottom:14px;
+    background:var(--bg-input); color:var(--text); font-family:inherit; }
+  .modal input:focus, .modal textarea:focus { outline:none; border-color:var(--accent);
+    box-shadow:0 0 0 2px rgba(37,99,235,.2); }
+  .modal textarea { min-height:200px; resize:vertical; font-family:ui-monospace,monospace;
+    font-size:12.5px; }
+  .modal-actions { display:flex; justify-content:flex-end; gap:8px; }
+  .modal-actions button { background:var(--border); color:var(--text); border-color:var(--border-strong); }
+  .modal-actions button:hover { background:var(--border-strong); }
+  .modal-actions button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .modal-actions button.primary:hover { background:var(--accent-hover); }
+  .kbd-table { width:100%; font-size:12.5px; border-collapse:collapse; }
+  .kbd-table td { padding:6px 4px; border-bottom:1px solid var(--border); }
+  .kbd-table kbd { background:var(--bg); border:1px solid var(--border-strong);
+    padding:1px 6px; border-radius:4px; font-family:ui-monospace,monospace;
+    font-size:11px; color:var(--text); }
+
+  /* CONTEXT MENU */
+  .context-menu { position:fixed; z-index:150; background:var(--bg-panel);
+    border:1px solid var(--border); border-radius:8px; box-shadow:var(--shadow-lg);
+    padding:4px; min-width:190px; font-size:12.5px; color:var(--text);
+    animation:menuIn .12s ease-out; }
+  @keyframes menuIn { from { opacity:0; transform:translateY(-4px); } }
+  .menu-item { padding:7px 12px; cursor:pointer; border-radius:4px;
+    display:flex; align-items:center; gap:8px; }
+  .menu-item:hover { background:var(--border); }
+  .menu-item.danger { color:var(--danger); }
+  .menu-item.danger:hover { background:rgba(220,38,38,.1); }
+  .menu-sep { height:1px; background:var(--border); margin:4px 2px; }
+  .menu-label { padding:6px 12px 3px; font-size:10px; text-transform:uppercase;
+    letter-spacing:.6px; color:var(--text-muted); font-weight:700; }
+  .menu-colors { display:flex; gap:5px; padding:4px 12px 8px; flex-wrap:wrap; }
+  .menu-color { width:20px; height:20px; border-radius:50%; cursor:pointer;
+    border:2px solid transparent; transition:transform .15s; }
+  .menu-color:hover { transform:scale(1.2); border-color:var(--text); }
+  .menu-color.clear { background:var(--bg); border:1px solid var(--border-strong);
+    color:var(--text-muted); font-size:12px; display:flex; align-items:center;
+    justify-content:center; }
+
+  /* TOOLTIP */
+  #tooltip { position:fixed; z-index:200; pointer-events:none;
+    background:rgba(17,24,39,.97); color:#f9fafb; padding:10px 13px;
+    border-radius:8px; font-size:12px; max-width:320px; line-height:1.55;
+    box-shadow:var(--shadow-lg); opacity:0; transition:opacity .12s; word-break:break-word; }
+  #tooltip.show { opacity:1; }
+  #tooltip .tt-title { font-weight:700; margin-bottom:5px; color:#fbbf24;
+    font-size:12.5px; display:flex; align-items:center; gap:5px; }
+  #tooltip .tt-body { font-size:11.5px; color:#d1d5db; }
+  #tooltip .tt-body h1,#tooltip .tt-body h2,#tooltip .tt-body h3 { font-size:12px;
+    margin:6px 0 3px; color:#fbbf24; }
+  #tooltip .tt-body p { margin:4px 0; }
+  #tooltip .tt-body ul { margin:4px 0; padding-left:16px; }
+  #tooltip .tt-body code { background:rgba(255,255,255,.15); padding:1px 4px;
+    border-radius:3px; font-size:10.5px; }
+  #tooltip .tt-body a { color:#93c5fd; }
+  #tooltip .tt-status { display:inline-block; padding:1px 7px; border-radius:999px;
+    font-size:10px; font-weight:600; margin-top:6px; }
+
+  .toast { position:fixed; bottom:44px; left:50%;
+    transform:translateX(-50%) translateY(20px); background:#1f2937; color:#f9fafb;
+    padding:10px 18px; border-radius:8px; font-size:13px; box-shadow:var(--shadow-lg);
+    opacity:0; transition:all .25s; z-index:300; pointer-events:none; max-width:90vw; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast.success { background:#065f46; }
+  .toast.error { background:#991b1b; }
+
+  .file-input { display:none; }
+  button:focus-visible, .tab:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+
+  /* FLOATING MINI TOOLBAR (mobile-friendly) */
+  #miniToolbar { display:none; position:fixed; left:50%; transform:translateX(-50%);
+    bottom:30px; background:var(--bg-panel); border:1px solid var(--border);
+    border-radius:12px; padding:6px; box-shadow:var(--shadow-md);
+    gap:4px; z-index:7; }
+  #miniToolbar button { padding:8px 10px; font-size:14px; background:var(--bg);
+    border:1px solid var(--border); color:var(--text); }
+  #miniToolbar button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+  @media (max-width: 900px) {
+    header { gap:5px; padding:7px; }
+    header h1 { width:100%; font-size:13px; margin:0 0 2px; }
+    .grp { flex-wrap:wrap; border-right:0; padding-right:0; }
+    #searchInput { width:min(34vw, 180px); }
+    #sidebar { flex-basis:300px; width:300px; }
+    #sidebar.hidden { margin-right:-300px; }
+    #stats { right:312px; bottom:30px; padding:7px 9px; gap:8px; }
+    #stats.hidden-sidebar { right:8px; }
+  }
+  @media (max-width: 720px) {
+    header button { padding:6px 8px; font-size:12px; }
+    #miniToolbar { display:flex; }
+    #stats { display:none; }
+  }
+  @media (max-width: 620px) {
+    #sidebar { position:absolute; z-index:10; right:0; top:0; bottom:0; width:min(88vw, 340px); flex-basis:auto; }
+    #sidebar.hidden { margin-right:calc(-1 * min(88vw, 340px)); }
+    header .spacer { display:none; }
+    .tab .tab-name { max-width:110px; }
+    #searchInput { width:120px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Mind Map</h1>
+
+  <div class="grp">
+    <button id="btnAddChild" class="primary" title="Add child to right (Enter)">+ Right</button>
+    <button id="btnAddChildLeft" title="Add child to left (Shift+Enter)">+ Left</button>
+    <button id="btnAddSibling" title="Add sibling">+ Sibling</button>
+    <button id="btnConnect" title="Connect mode: click two nodes to link them">🔗 Link</button>
+  </div>
+
+  <div class="grp">
+    <button id="btnToggle" title="Collapse/Expand (Space)">⇅</button>
+    <button id="btnFocus" title="Zoom to selected">◎</button>
+    <button id="btnFit" title="Fit view">⤢</button>
+  </div>
+
+  <div class="grp">
+    <button id="btnUndo" title="Undo (Ctrl+Z)">↶</button>
+    <button id="btnRedo" title="Redo (Ctrl+Y)">↷</button>
+  </div>
+
+  <div class="grp">
+    <button id="btnSave" title="Save all maps as JSON">💾 Save</button>
+    <button id="btnLoad" title="Load JSON">📁 Load</button>
+    <button id="btnExport" title="Export">📤</button>
+    <button id="btnImportMd" title="Import Markdown">📥 MD</button>
+    <button id="btnShare" title="Copy share link">🔗</button>
+  </div>
+
+  <div class="grp">
+    <button id="btnNew" title="New map (adds a tab)">✨ New</button>
+    <button id="btnTheme" title="Toggle theme">🌙</button>
+    <button id="btnHelp" title="Help (?)">?</button>
+    <button id="btnSidebarToggle" class="icon" title="Toggle sidebar">◧</button>
+  </div>
+
+  <span class="spacer"></span>
+
+  <div class="search-wrap" style="display:flex;align-items:center;gap:4px;">
+    <input type="text" id="searchInput" placeholder="🔍 Search…" />
+    <button id="btnSearchPrev" class="icon">◀</button>
+    <button id="btnSearchNext" class="icon">▶</button>
+    <span id="searchCount"></span>
+  </div>
+
+  <input type="file" id="fileInput" class="file-input" accept=".json,application/json" />
+</header>
+
+<div id="tabBar">
+  <div id="tabList"></div>
+  <button id="btnNewTab" title="New map tab">＋</button>
+</div>
+
+<div id="main">
+  <svg id="chart">
+    <defs>
+      <marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5"
+              markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#8b5cf6"/>
+      </marker>
+    </defs>
+  </svg>
+
+  <aside id="sidebar">
+    <div id="sidebarHeader">
+      <span>Editor</span>
+      <span class="badge" id="sidebarBadge">no selection</span>
+      <button class="close-btn" id="btnSidebarClose">×</button>
+    </div>
+    <div id="sidebarBody">
+      <div class="empty" id="sidebarEmpty">Click a node to edit · Drag to reposition · Use 🔗 Link to connect nodes.</div>
+      <div id="sidebarForm" style="display:none;">
+        <div class="field">
+          <label for="editName">Name</label>
+          <input type="text" id="editName" />
+        </div>
+        <div class="field">
+          <label>Status</label>
+          <div class="status-btns" id="statusBtns">
+            <button data-status="todo">● Todo</button>
+            <button data-status="doing">● Doing</button>
+            <button data-status="done">● Done</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Requirement</label>
+          <div class="requirement-control" id="requirementControl">
+            <button type="button" data-requirement="required">◆ Required</button>
+            <button type="button" data-requirement="optional">○ Optional</button>
+          </div>
+          <div class="requirement-legend">Required = must be covered; Optional = can be skipped.</div>
+        </div>
+        <div class="field">
+          <label>Color (subtree)</label>
+          <div class="color-picker" id="colorPicker"></div>
+        </div>
+        <div class="field">
+          <label>Notes (Markdown)</label>
+          <div class="notes-tabs">
+            <button data-tab="edit" class="active">Edit</button>
+            <button data-tab="preview">Preview</button>
+          </div>
+          <textarea id="editNotes" placeholder="Write notes… Markdown supported"></textarea>
+          <div id="notesPreview" class="notes-preview" style="display:none;"></div>
+        </div>
+        <div class="meta">
+          <span id="metaChildren">📁 0</span>
+          <span id="metaDepth">🌲 0</span>
+          <span id="metaDone">✓ 0</span>
+          <span id="metaLinks">🔗 0</span>
+        </div>
+        <div class="sidebar-actions">
+          <button id="btnSidebarDelete" class="danger">Delete Node</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="miniToolbar">
+    <button id="miniAdd" class="primary" title="Add child">+</button>
+    <button id="miniAddLeft" title="Add left child">←+</button>
+    <button id="miniLink" title="Connect">🔗</button>
+    <button id="miniFit" title="Fit view">⤢</button>
+    <button id="miniSidebar" title="Sidebar">◧</button>
+  </div>
+</div>
+
+<div id="stats">
+  <span><b id="statNodes">0</b>nodes</span>
+  <span><b id="statNotes">0</b>notes</span>
+  <span><b id="statDoing">0</b>doing</span>
+  <span><b id="statDone">0</b>done</span>
+</div>
+
+<footer id="appFooter">
+  Made with <span class="heart">❤️</span> by <span class="author">MahiZab</span>
+</footer>
+
+<div id="tooltip"></div>
+
+<div id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">Enter text</h3>
+    <input type="text" id="modalInput" />
+    <div class="modal-actions">
+      <button id="modalCancel">Cancel</button>
+      <button id="modalOk" class="primary">OK</button>
+    </div>
+  </div>
+</div>
+
+<div id="helpOverlay">
+  <div class="modal">
+    <h3>⌨️ Shortcuts & Tips</h3>
+    <table class="kbd-table">
+      <tr><td><kbd>Drag</kbd> node</td><td>Move node freely</td></tr>
+      <tr><td><kbd>Click</kbd> node</td><td>Select / edit</td></tr>
+      <tr><td><kbd>Double-click</kbd> node</td><td>Collapse / expand</td></tr>
+      <tr><td><kbd>Right-click</kbd> node</td><td>Context menu</td></tr>
+      <tr><td><kbd>Right-click</kbd> dashed link</td><td>Delete connection</td></tr>
+      <tr><td><kbd>Double-click</kbd> tab</td><td>Rename map</td></tr>
+      <tr><td><kbd>Enter</kbd></td><td>Add child (right)</td></tr>
+      <tr><td><kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>Add child (left)</td></tr>
+      <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>Delete selection</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>Toggle collapse</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd></td><td>Undo / Redo</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save JSON</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Focus search</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close / deselect / cancel connect</td></tr>
+      <tr><td><kbd>?</kbd></td><td>This help</td></tr>
+    </table>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button id="helpClose" class="primary">Got it</button>
+    </div>
+  </div>
+</div>
+
+<div id="importOverlay">
+  <div class="modal" style="width:520px;">
+    <h3>📥 Import from Markdown</h3>
+    <p style="font-size:12px;color:var(--text-muted);margin:0 0 10px;">
+      Use <code>#</code> headers for hierarchy and <code>&gt;</code> blockquotes for notes.
+      Creates a <strong>new tab</strong>.
+    </p>
+    <textarea id="importMdText" placeholder="# Course Title
+> Overview notes
+
+## Session 1
+### Topic A
+> Detailed notes here
+
+### Topic B"></textarea>
+    <div class="modal-actions">
+      <button id="importMdCancel">Cancel</button>
+      <button id="importMdOk" class="primary">Import</button>
+    </div>
+  </div>
+</div>
+
+<div id="exportMenu" class="context-menu" style="display:none;">
+  <div class="menu-item" data-format="json">💾 JSON (all maps)</div>
+  <div class="menu-item" data-format="md">📝 Markdown (active map)</div>
+  <div class="menu-sep"></div>
+  <div class="menu-item" data-format="svg">🖼️ SVG (active map)</div>
+  <div class="menu-item" data-format="png">🖼️ PNG (active map)</div>
+</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
+(() => {
+"use strict";
+
+/* ═══════════════════════════════════════════════════════════
+   CONSTANTS
+   ═══════════════════════════════════════════════════════════ */
+const PALETTE = ["#3b82f6","#8b5cf6","#ec4899","#f59e0b","#10b981","#06b6d4","#84cc16","#ef4444"];
+const STATUS_COLOR = { todo: null, doing: "#f59e0b", done: "#10b981" };
+const STATUS_LABEL = { todo: "Todo", doing: "Doing", done: "Done" };
+const STORAGE_KEY = "lessonPlanTree.multi.v1";
+const UNDO_LIMIT = 60;
+const CHILD_DX = 240;
+const CHILD_DY = 80;
+
+/* ═══════════════════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════════════════ */
+let trees = [];
+let activeTreeId = null;
+let treeData = null;
+let selectedId = null;
+let idCounter = 0;
+let treeIdCounter = 0;
+let darkMode = localStorage.getItem("lpt.dark") === "1";
+let undoStack = [];
+let redoStack = [];
+let searchMatches = [];
+let searchIndex = -1;
+let searchQuery = "";
+let contextMenuEl = null;
+let connectMode = false;
+let connectSource = null;
+let dragState = { offsetX: 0, offsetY: 0, snapshotted: false };
+
+/* ═══════════════════════════════════════════════════════════
+   SVG SETUP
+   ═══════════════════════════════════════════════════════════ */
+const svg = d3.select("#chart");
+const container = svg.append("g");
+const linkGroup = container.append("g").attr("class","links");
+const nodeGroup = container.append("g").attr("class","nodes");
+const zoom = d3.zoom().scaleExtent([0.15, 3]).on("zoom", e => container.attr("transform", e.transform));
+svg.call(zoom).on("dblclick.zoom", null);
+
+/* ═══════════════════════════════════════════════════════════
+   UTIL
+   ═══════════════════════════════════════════════════════════ */
+const newId = () => "n" + (++idCounter);
+const newTreeId = () => "t" + (++treeIdCounter) + "_" + Date.now().toString(36);
+const newLinkId = () => "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+const mk = (name, opts = {}) => ({
+  id: newId(),
+  name,
+  notes: opts.notes || "",
+  status: opts.status || "todo",
+  requirement: opts.requirement || "optional",
+  color: opts.color || null,
+  collapsed: false,
+  x: typeof opts.x === "number" ? opts.x : 0,
+  y: typeof opts.y === "number" ? opts.y : 0,
+  children: opts.children || []
+});
+
+const hasNotes = n => (n.notes || "").trim().length > 0;
+
+function findNode(id, node = treeData) {
+  if (!node) return null;
+  if (node.id === id) return node;
+  for (const c of (node.children || [])) { const f = findNode(id, c); if (f) return f; }
+  return null;
+}
+function findParent(id, node = treeData) {
+  if (!node) return null;
+  for (const c of (node.children || [])) {
+    if (c.id === id) return node;
+    const f = findParent(id, c); if (f) return f;
+  }
+  return null;
+}
+function walk(node, cb) { if (!node) return; cb(node); (node.children || []).forEach(c => walk(c, cb)); }
+function countNodes(node) { let n = 0; walk(node, () => n++); return n; }
+function depthOf(id, node = treeData, d = 0) {
+  if (!node) return -1;
+  if (node.id === id) return d;
+  for (const c of node.children) { const r = depthOf(id, c, d + 1); if (r >= 0) return r; }
+  return -1;
+}
+function computeParentMap(root = treeData) {
+  const map = {};
+  walk(root, (n) => { for (const c of (n.children || [])) map[c.id] = n; });
+  return map;
+}
+function nodeColor(node, parentMap) {
+  let n = node;
+  while (n) {
+    if (n.color) return n.color;
+    n = parentMap ? parentMap[n.id] : findParent(n.id);
+  }
+  return null;
+}
+function nodeProgress(node) {
+  let total = 0, done = 0;
+  walk(node, n => { if (n !== node) { total++; if (n.status === "done") done++; } });
+  return total > 0 ? done / total : 0;
+}
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ACTIVE TREE HELPERS
+   ═══════════════════════════════════════════════════════════ */
+function activeTree() { return trees.find(t => t.id === activeTreeId); }
+function syncActiveTree() {
+  const t = activeTree();
+  if (t) t.root = treeData;
+}
+
+function activateTree(id, { silent = false } = {}) {
+  if (id === activeTreeId) return;
+  syncActiveTree();
+  const t = trees.find(x => x.id === id);
+  if (!t) return;
+  activeTreeId = id;
+  treeData = t.root;
+  ensurePositions(treeData);
+  selectedId = null;
+  connectMode = false;
+  connectSource = null;
+  document.body.classList.remove("connect-mode");
+  document.getElementById("btnConnect").classList.remove("active");
+  searchMatches = []; searchIndex = -1; searchQuery = "";
+  document.getElementById("searchInput").value = "";
+  updateSearchUI();
+  undoStack = []; redoStack = []; updateUndoButtons();
+  renderTabs();
+  renderChart();
+  renderSidebar();
+  requestAnimationFrame(() => fitView());
+  autosave();
+  if (!silent) hideTooltip();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   POSITIONING
+   ═══════════════════════════════════════════════════════════ */
+function ensurePositions(root) {
+  if (!root) return;
+  let missing = false;
+  walk(root, n => {
+    if (typeof n.x !== "number" || typeof n.y !== "number" || !isFinite(n.x) || !isFinite(n.y)) missing = true;
+  });
+  if (!missing) return;
+  const h = d3.hierarchy(root, d => d.children);
+  d3.tree().nodeSize([CHILD_DY, CHILD_DX])(h);
+  h.each(d => {
+    d.data.x = d.y;
+    d.data.y = d.x;
+  });
+}
+
+function nextSidePosition(parent, side) {
+  const dir = side === "left" ? -1 : 1;
+  const px = typeof parent.x === "number" ? parent.x : 0;
+  const py = typeof parent.y === "number" ? parent.y : 0;
+  const siblings = (parent.children || []).filter(c => {
+    if (typeof c.x !== "number") return false;
+    const dx = c.x - px;
+    return dir < 0 ? dx < -20 : dx > 20;
+  });
+  const x = px + dir * CHILD_DX;
+  const y = siblings.length === 0
+    ? py
+    : Math.max(...siblings.map(s => typeof s.y === "number" ? s.y : py)) + CHILD_DY;
+  return { x, y };
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TAB BAR
+   ═══════════════════════════════════════════════════════════ */
+function renderTabs() {
+  const list = document.getElementById("tabList");
+  list.innerHTML = "";
+  trees.forEach(t => {
+    const tab = document.createElement("div");
+    tab.className = "tab" + (t.id === activeTreeId ? " active" : "");
+    tab.dataset.id = t.id;
+
+    const nameEl = document.createElement("span");
+    nameEl.className = "tab-name";
+    nameEl.textContent = t.name;
+    tab.appendChild(nameEl);
+
+    const countEl = document.createElement("span");
+    countEl.className = "tab-count";
+    countEl.textContent = countNodes(t.root);
+    tab.appendChild(countEl);
+
+    const closeBtn = document.createElement("button");
+    closeBtn.className = "tab-close";
+    closeBtn.textContent = "×";
+    closeBtn.title = "Close";
+    closeBtn.addEventListener("click", (e) => { e.stopPropagation(); deleteTree(t.id); });
+    tab.appendChild(closeBtn);
+
+    tab.addEventListener("click", () => activateTree(t.id));
+    tab.addEventListener("dblclick", (e) => {
+      if (e.target.closest(".tab-close")) return;
+      renameTree(t.id);
+    });
+    tab.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      showTabContextMenu(e.clientX, e.clientY, t.id);
+    });
+
+    list.appendChild(tab);
+  });
+}
+
+async function renameTree(id) {
+  const t = trees.find(x => x.id === id);
+  if (!t) return;
+  const name = await askText("Rename map", t.name);
+  if (!name) return;
+  t.name = name;
+  renderTabs();
+  autosave();
+}
+
+function addTree(name) {
+  syncActiveTree();
+  const tree = { id: newTreeId(), name: name || ("Map " + (trees.length + 1)), root: defaultRoot() };
+  trees.push(tree);
+  activateTree(tree.id, { silent: true });
+  renderTabs();
+  autosave();
+  return tree;
+}
+
+function deleteTree(id) {
+  if (trees.length <= 1) { toast("At least one map must remain", "error"); return; }
+  const t = trees.find(x => x.id === id);
+  if (!t) return;
+  if (!confirm(`Delete map "${t.name}"?`)) return;
+  syncActiveTree();
+  trees = trees.filter(x => x.id !== id);
+  if (activeTreeId === id) {
+    activeTreeId = trees[0].id;
+    treeData = trees[0].root;
+    ensurePositions(treeData);
+    selectedId = null;
+    undoStack = []; redoStack = []; updateUndoButtons();
+    renderChart(); renderSidebar();
+    requestAnimationFrame(() => fitView());
+  }
+  renderTabs();
+  autosave();
+}
+
+function duplicateTree(id) {
+  const t = trees.find(x => x.id === id);
+  if (!t) return;
+  syncActiveTree();
+  const copy = JSON.parse(JSON.stringify(t));
+  copy.id = newTreeId();
+  copy.name = t.name + " (copy)";
+  assignIds(copy.root);
+  trees.push(copy);
+  activateTree(copy.id, { silent: true });
+  renderTabs();
+  autosave();
+}
+
+async function newTreeFlow() {
+  const name = await askText("Name for the new map", "New Map");
+  if (!name) return;
+  addTree(name);
+  toast("New map created", "success");
+}
+
+function showTabContextMenu(x, y, id) {
+  hideContextMenu();
+  const t = trees.find(x => x.id === id);
+  if (!t) return;
+  const menu = document.createElement("div");
+  menu.className = "context-menu";
+  menu.innerHTML = `
+    <div class="menu-item" data-act="rename">✏️ Rename</div>
+    <div class="menu-item" data-act="duplicate">📋 Duplicate</div>
+    <div class="menu-sep"></div>
+    <div class="menu-item danger" data-act="delete">🗑 Delete Map</div>
+  `;
+  document.body.appendChild(menu);
+  contextMenuEl = menu;
+  menu.style.left = Math.min(x, window.innerWidth - menu.offsetWidth - 8) + "px";
+  menu.style.top  = Math.min(y, window.innerHeight - menu.offsetHeight - 8) + "px";
+  menu.addEventListener("click", e => {
+    const item = e.target.closest("[data-act]");
+    if (!item) return;
+    hideContextMenu();
+    if (item.dataset.act === "rename") renameTree(id);
+    else if (item.dataset.act === "duplicate") duplicateTree(id);
+    else if (item.dataset.act === "delete") deleteTree(id);
+  });
+  setTimeout(() => document.addEventListener("click", hideContextMenu, { once: true }), 0);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MARKDOWN RENDERER
+   ═══════════════════════════════════════════════════════════ */
+function inlineMd(s) {
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, u) => {
+    const safe = /^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(u) ? u : "#";
+    return `<a href="${safe}" target="_blank" rel="noopener">${t}</a>`;
+  });
+  return s;
+}
+function renderMarkdown(md) {
+  if (!md || !md.trim()) return "";
+  const lines = md.split("\n");
+  const out = [];
+  let inUl = false, inPre = false;
+  for (let raw of lines) {
+    if (raw.match(/^```/)) {
+      if (inPre) { out.push("</code></pre>"); inPre = false; }
+      else { out.push("<pre><code>"); inPre = true; }
+      continue;
+    }
+    if (inPre) { out.push(escapeHtml(raw)); continue; }
+    let line = escapeHtml(raw);
+    const h = line.match(/^(#{1,6})\s+(.*)$/);
+    if (h) {
+      if (inUl) { out.push("</ul>"); inUl = false; }
+      const lvl = h[1].length;
+      out.push(`<h${lvl}>${inlineMd(h[2])}</h${lvl}>`);
+      continue;
+    }
+    if (line.match(/^>\s?/)) {
+      if (inUl) { out.push("</ul>"); inUl = false; }
+      out.push(`<blockquote>${inlineMd(line.replace(/^>\s?/, ""))}</blockquote>`);
+      continue;
+    }
+    const li = line.match(/^[-*]\s+(.*)$/);
+    if (li) {
+      if (!inUl) { out.push("<ul>"); inUl = true; }
+      out.push(`<li>${inlineMd(li[1])}</li>`);
+      continue;
+    }
+    if (inUl) { out.push("</ul>"); inUl = false; }
+    if (!line.trim()) continue;
+    out.push(`<p>${inlineMd(line)}</p>`);
+  }
+  if (inUl) out.push("</ul>");
+  if (inPre) out.push("</code></pre>");
+  return out.join("");
+}
+
+/* ═══════════════════════════════════════════════════════════
+   THEME
+   ═══════════════════════════════════════════════════════════ */
+function applyTheme() {
+  document.body.classList.toggle("dark", darkMode);
+  document.getElementById("btnTheme").textContent = darkMode ? "☀️" : "🌙";
+  localStorage.setItem("lpt.dark", darkMode ? "1" : "0");
+  // Update marker fill so arrowheads match the theme in both live view & exports
+  const markerPath = document.querySelector("#arrowhead path");
+  if (markerPath) markerPath.setAttribute("fill", darkMode ? "#a78bfa" : "#8b5cf6");
+}
+function svgPalette() {
+  return darkMode ? {
+    bg:"#1e293b", text:"#e2e8f0", link:"#475569", noteDot:"#fbbf24",
+    defaultStroke:"#3b82f6", selectedStroke:"#fbbf24", selectedFill:"#422006"
+  } : {
+    bg:"#ffffff", text:"#1f2937", link:"#94a3b8", noteDot:"#f59e0b",
+    defaultStroke:"#2563eb", selectedStroke:"#f59e0b", selectedFill:"#fef3c7"
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LINK PATHS
+   ═══════════════════════════════════════════════════════════ */
+function treeLinkPath(s, t) {
+  const dx = t.x - s.x, dy = t.y - s.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  const curve = Math.min(dist * 0.28, 70);
+  const nx = -dy / dist * curve;
+  const ny = dx / dist * curve;
+  const mx = (s.x + t.x) / 2 + nx;
+  const my = (s.y + t.y) / 2 + ny;
+  return `M${s.x},${s.y} Q${mx},${my} ${t.x},${t.y}`;
+}
+function extraLinkPath(s, t) {
+  const dx = t.x - s.x, dy = t.y - s.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  const ux = dx / dist, uy = dy / dist;
+  const x1 = s.x + ux * 13, y1 = s.y + uy * 13;
+  const x2 = t.x - ux * 17, y2 = t.y - uy * 17;
+  return `M${x1},${y1} L${x2},${y2}`;
+}
+function linkPath(d) {
+  return d.type === "extra" ? extraLinkPath(d.source, d.target) : treeLinkPath(d.source, d.target);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   VISIBILITY
+   ═══════════════════════════════════════════════════════════ */
+function computeVisible() {
+  const nodes = [];
+  const links = [];
+  const nodeMap = {};
+  (function traverse(node) {
+    nodes.push(node);
+    nodeMap[node.id] = node;
+    if (!node.collapsed) {
+      for (const child of (node.children || [])) {
+        links.push({ source: node, target: child, type: "tree", id: node.id + ">" + child.id });
+        traverse(child);
+      }
+    }
+  })(treeData);
+  const extras = treeData.extraLinks || [];
+  for (const l of extras) {
+    if (nodeMap[l.source] && nodeMap[l.target] && l.source !== l.target) {
+      links.push({
+        source: nodeMap[l.source],
+        target: nodeMap[l.target],
+        type: "extra",
+        id: "x-" + l.id,
+        rawId: l.id
+      });
+    }
+  }
+  return { nodes, links, nodeMap };
+}
+
+function updateLinksOnly() {
+  linkGroup.selectAll("path.link").attr("d", d => linkPath(d));
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DRAG
+   ═══════════════════════════════════════════════════════════ */
+const nodeDrag = d3.drag()
+  .filter(e => !connectMode && !e.button)
+  .on("start", function(e, d) {
+    hideTooltip();
+    d3.select(this).raise().classed("dragging", true);
+    const [mx, my] = d3.pointer(e, container.node());
+    dragState.offsetX = (typeof d.x === "number" ? d.x : 0) - mx;
+    dragState.offsetY = (typeof d.y === "number" ? d.y : 0) - my;
+    dragState.snapshotted = false;
+  })
+  .on("drag", function(e, d) {
+    if (!dragState.snapshotted) { snapshot(); dragState.snapshotted = true; }
+    const [mx, my] = d3.pointer(e, container.node());
+    d.x = mx + dragState.offsetX;
+    d.y = my + dragState.offsetY;
+    d3.select(this).attr("transform", `translate(${d.x},${d.y})`);
+    updateLinksOnly();
+  })
+  .on("end", function(e, d) {
+    d3.select(this).classed("dragging", false);
+    updateLabels();
+    autosave();
+  });
+
+function updateLabels() {
+  const parentMap = computeParentMap();
+  nodeGroup.selectAll("g.node").each(function(d) {
+    const p = parentMap[d.id];
+    const isLeft = p && typeof d.x === "number" && typeof p.x === "number" && d.x < p.x - 20;
+    d3.select(this).select("text")
+      .attr("x", isLeft ? -16 : 16)
+      .attr("text-anchor", isLeft ? "end" : "start");
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RENDER — CHART
+   ═══════════════════════════════════════════════════════════ */
+function renderChart(animate = true) {
+  if (!treeData) return;
+  const P = svgPalette();
+  const { nodes, links, nodeMap } = computeVisible();
+  const parentMap = computeParentMap();
+  const dur = animate ? 220 : 0;
+
+  // ── LINKS ────────────────────────────────────────
+  const link = linkGroup.selectAll("path.link").data(links, d => d.id);
+  link.exit().transition().duration(dur).style("opacity", 0).remove();
+  const linkEnter = link.enter().append("path")
+    .attr("class", "link").style("opacity", 0);
+  const linkMerged = linkEnter.merge(link);
+  linkMerged
+    .attr("class", d => "link" + (d.type === "extra" ? " extra" : ""))
+    .attr("stroke", d => d.type === "extra" ? (darkMode ? "#a78bfa" : "#8b5cf6") : P.link)
+    .attr("marker-end", d => d.type === "extra" ? "url(#arrowhead)" : null)
+    .transition().duration(dur)
+    .style("opacity", 1)
+    .attr("d", d => linkPath(d));
+
+  linkMerged.on("contextmenu", (e, d) => {
+    if (d.type !== "extra") return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!confirm("Delete this connection?")) return;
+    snapshot();
+    treeData.extraLinks = (treeData.extraLinks || []).filter(l => l.id !== d.rawId);
+    renderChart(false);
+    autosave();
+  });
+
+  // ── NODES ────────────────────────────────────────
+  const node = nodeGroup.selectAll("g.node").data(nodes, d => d.id);
+  node.exit().transition().duration(dur).style("opacity", 0).remove();
+
+  const enter = node.enter().append("g")
+    .attr("class", "node")
+    .attr("transform", d => `translate(${d.x},${d.y})`)
+    .style("opacity", 0);
+
+  enter.append("circle").attr("class", "progress")
+    .attr("r", 13).attr("fill", "none").attr("stroke-width", 2.5)
+    .attr("transform", "rotate(-90)");
+  enter.append("circle").attr("class", "main").attr("r", 9);
+  enter.append("circle").attr("class", "noteDot")
+    .attr("cx", 7).attr("cy", -7).attr("r", 3.5)
+    .attr("fill", P.noteDot).attr("stroke", P.bg).attr("stroke-width", 1.5);
+  enter.append("text")
+    .attr("dy", 4)
+    .attr("paint-order", "stroke")
+    .attr("stroke-linejoin", "round")
+    .attr("stroke-width", 5);
+
+  const merged = enter.merge(node);
+  merged.transition().duration(dur)
+    .style("opacity", 1)
+    .attr("transform", d => `translate(${d.x},${d.y})`);
+
+  merged.attr("class", d => {
+    let c = "node " + (d.requirement === "required" ? "required" : "optional");
+    if (d.id === selectedId) c += " selected";
+    if (d.id === connectSource) c += " connect-source";
+    if (searchQuery && (d.name.toLowerCase().includes(searchQuery)
+        || (d.notes || "").toLowerCase().includes(searchQuery)))
+      c += " search-match";
+    return c;
+  });
+
+  merged.select("circle.main")
+    .attr("fill", d => {
+      const bc = nodeColor(d, parentMap);
+      if (bc) return bc + "88";
+      return P.bg;
+    })
+    .attr("stroke", d => {
+      const sc = STATUS_COLOR[d.status];
+      if (sc) return sc;
+      if (d.id === selectedId) return P.selectedStroke;
+      return nodeColor(d, parentMap) || P.defaultStroke;
+    })
+    .attr("stroke-width", d => d.id === selectedId ? 3 : 2);
+
+  merged.select("circle.progress")
+    .attr("stroke", "#10b981")
+    .attr("stroke-dasharray", d => {
+      const p = nodeProgress(d);
+      const circ = 2 * Math.PI * 13;
+      return p > 0 ? `${p * circ} ${circ}` : "0 0";
+    })
+    .style("display", d => ((d.children || []).length && nodeProgress(d) > 0) ? "" : "none");
+
+  merged.select("circle.noteDot")
+    .attr("fill", P.noteDot).attr("stroke", P.bg)
+    .style("display", d => hasNotes(d) ? "" : "none");
+
+  merged.select("text")
+    .text(d => (d.requirement === "required" ? "◆ " : "○ ") + d.name)
+    .attr("x", d => {
+      const p = parentMap[d.id];
+      return p && d.x < p.x - 20 ? -16 : 16;
+    })
+    .attr("text-anchor", d => {
+      const p = parentMap[d.id];
+      return p && d.x < p.x - 20 ? "end" : "start";
+    })
+    .attr("fill", d => d.id === selectedId ? P.selectedStroke : P.text)
+    .attr("stroke", P.bg)
+    .attr("stroke-width", 5)
+    .attr("paint-order", "stroke");
+
+  merged.on("click", (e, d) => handleNodeClick(e, d));
+  merged.on("dblclick", (e, d) => {
+    e.stopPropagation();
+    if ((d.children || []).length) {
+      d.collapsed = !d.collapsed;
+      renderChart();
+    }
+  });
+  merged.on("mouseenter", (e, d) => {
+    if (connectMode) return;
+    const notes = (d.notes || "").trim();
+    if (!notes && !d.color && d.status === "todo") return;
+    showTooltip(e, d, notes);
+  });
+  merged.on("mousemove", e => moveTooltip(e));
+  merged.on("mouseleave", hideTooltip);
+  merged.on("contextmenu", (e, d) => {
+    e.preventDefault(); e.stopPropagation();
+    showContextMenu(e.clientX, e.clientY, d.id);
+  });
+
+  merged.call(nodeDrag);
+
+  updateStats();
+  autosave();
+}
+
+function handleNodeClick(e, d) {
+  e.stopPropagation();
+  if (connectMode) {
+    if (!connectSource) {
+      connectSource = d.id;
+      renderChart(false);
+      toast("Source selected — now click target");
+    } else if (connectSource === d.id) {
+      connectSource = null;
+      renderChart(false);
+    } else {
+      const sourceId = connectSource;
+      connectSource = null;
+      setConnectMode(false);
+      addExtraLink(sourceId, d.id);
+      renderChart(false);
+    }
+    return;
+  }
+  selectedId = d.id;
+  renderChart(false);
+  renderSidebar();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RENDER — SIDEBAR
+   ═══════════════════════════════════════════════════════════ */
+function renderSidebar() {
+  const emptyEl = document.getElementById("sidebarEmpty");
+  const formEl = document.getElementById("sidebarForm");
+  const badge = document.getElementById("sidebarBadge");
+
+  if (!selectedId) {
+    emptyEl.style.display = ""; formEl.style.display = "none";
+    badge.textContent = "no selection";
+    return;
+  }
+  const node = findNode(selectedId);
+  if (!node) { selectedId = null; return renderSidebar(); }
+
+  emptyEl.style.display = "none"; formEl.style.display = "";
+  badge.textContent = node.id;
+
+  const nameInput = document.getElementById("editName");
+  const notesInput = document.getElementById("editNotes");
+  if (document.activeElement !== nameInput) nameInput.value = node.name;
+  if (document.activeElement !== notesInput) notesInput.value = node.notes || "";
+
+  document.querySelectorAll("#statusBtns button").forEach(b => {
+    b.classList.toggle("active", b.dataset.status === node.status);
+  });
+  document.querySelectorAll("#requirementControl button").forEach(b => {
+    b.classList.toggle("active", b.dataset.requirement === (node.requirement || "optional"));
+  });
+
+  const picker = document.getElementById("colorPicker");
+  picker.innerHTML = "";
+  const clearBtn = document.createElement("div");
+  clearBtn.className = "color-option" + (node.color ? "" : " active");
+  clearBtn.textContent = "×"; clearBtn.title = "None (inherit)";
+  clearBtn.onclick = () => setNodeColor(node.id, null);
+  picker.appendChild(clearBtn);
+  PALETTE.forEach(c => {
+    const d = document.createElement("div");
+    d.className = "color-option" + (node.color === c ? " active" : "");
+    d.style.background = c;
+    d.onclick = () => setNodeColor(node.id, c);
+    picker.appendChild(d);
+  });
+
+  document.getElementById("metaChildren").textContent = "📁 " + (node.children || []).length;
+  document.getElementById("metaDepth").textContent = "🌲 " + depthOf(node.id);
+  let doneCount = 0, total = 0;
+  walk(node, n => { if (n !== node) { total++; if (n.status === "done") doneCount++; } });
+  document.getElementById("metaDone").textContent = "✓ " + doneCount + "/" + total;
+
+  const linkCount = (treeData.extraLinks || []).filter(l => l.source === node.id || l.target === node.id).length;
+  document.getElementById("metaLinks").textContent = "🔗 " + linkCount;
+
+  if (document.querySelector('.notes-tabs button.active').dataset.tab === "preview") {
+    renderNotesPreview();
+  }
+}
+function renderNotesPreview() {
+  const node = findNode(selectedId);
+  if (!node) return;
+  document.getElementById("notesPreview").innerHTML = renderMarkdown(node.notes || "");
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TOOLTIP
+   ═══════════════════════════════════════════════════════════ */
+const tooltipEl = document.getElementById("tooltip");
+function showTooltip(e, data, notes) {
+  const statusBadge = data.status !== "todo"
+    ? `<div class="tt-status" style="background:${STATUS_COLOR[data.status]}22;color:${STATUS_COLOR[data.status]}">● ${STATUS_LABEL[data.status]}</div>`
+    : "";
+  const body = notes ? renderMarkdown(notes) : "";
+  const requirementBadge = `<div class="tt-status" style="background:${data.requirement === "required" ? "#fee2e2" : "#dbeafe"};color:${data.requirement === "required" ? "#991b1b" : "#1e40af"}">${data.requirement === "required" ? "◆ Required" : "○ Optional"}</div>`;
+  tooltipEl.innerHTML = `
+    <div class="tt-title">${escapeHtml(data.name)}</div>
+    ${requirementBadge}
+    ${body ? `<div class="tt-body">${body}</div>` : ""}
+    ${statusBadge}
+  `;
+  tooltipEl.classList.add("show");
+  moveTooltip(e);
+}
+function moveTooltip(e) {
+  const pad = 14;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  const r = tooltipEl.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 8) x = e.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 8) y = e.clientY - r.height - pad;
+  tooltipEl.style.left = Math.max(8, x) + "px";
+  tooltipEl.style.top = Math.max(8, y) + "px";
+}
+function hideTooltip() { tooltipEl.classList.remove("show"); }
+
+/* ═══════════════════════════════════════════════════════════
+   STATS
+   ═══════════════════════════════════════════════════════════ */
+function updateStats() {
+  if (!treeData) return;
+  let nodes = 0, notes = 0, doing = 0, done = 0;
+  walk(treeData, n => {
+    nodes++;
+    if (hasNotes(n)) notes++;
+    if (n.status === "doing") doing++;
+    if (n.status === "done") done++;
+  });
+  document.getElementById("statNodes").textContent = nodes;
+  document.getElementById("statNotes").textContent = notes;
+  document.getElementById("statDoing").textContent = doing;
+  document.getElementById("statDone").textContent = done;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UNDO / REDO
+   ═══════════════════════════════════════════════════════════ */
+function snapshot() {
+  undoStack.push(JSON.stringify(treeData));
+  if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+  redoStack = [];
+  updateUndoButtons();
+}
+function undo() {
+  if (!undoStack.length) return;
+  redoStack.push(JSON.stringify(treeData));
+  treeData = JSON.parse(undoStack.pop());
+  syncActiveTree();
+  if (selectedId && !findNode(selectedId)) selectedId = null;
+  connectSource = null;
+  renderChart(false); renderSidebar(); updateUndoButtons(); renderTabs();
+}
+function redo() {
+  if (!redoStack.length) return;
+  undoStack.push(JSON.stringify(treeData));
+  treeData = JSON.parse(redoStack.pop());
+  syncActiveTree();
+  if (selectedId && !findNode(selectedId)) selectedId = null;
+  connectSource = null;
+  renderChart(false); renderSidebar(); updateUndoButtons(); renderTabs();
+}
+function updateUndoButtons() {
+  document.getElementById("btnUndo").disabled = !undoStack.length;
+  document.getElementById("btnRedo").disabled = !redoStack.length;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   NORMALIZE / IDS
+   ═══════════════════════════════════════════════════════════ */
+function normalize(n) {
+  if (!n || typeof n !== "object" || Array.isArray(n)) throw new Error("Each node must be an object");
+  if (typeof n.name !== "string") n.name = "Untitled";
+  n.name = n.name.slice(0, 5000);
+  if (typeof n.notes === "string") n.notes = n.notes.slice(0, 100000);
+  n.requirement = n.requirement === "required" ? "required" : "optional";
+  if (typeof n.notes !== "string") n.notes = "";
+  if (!["todo","doing","done"].includes(n.status)) n.status = "todo";
+  if (typeof n.color !== "string" || !/^#[0-9a-f]{6}$/i.test(n.color)) n.color = null;
+  n.collapsed = !!n.collapsed;
+  if (!Array.isArray(n.children)) n.children = [];
+  n.children.forEach(normalize);
+}
+function assignIds(n) { n.id = newId(); n.children.forEach(assignIds); }
+function autoColorTopLevel(root) {
+  (root.children || []).forEach((c, i) => {
+    if (!c.color) c.color = PALETTE[i % PALETTE.length];
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DEFAULT DATA
+   ═══════════════════════════════════════════════════════════ */
+function defaultRoot() {
+  const root = mk("Course Title", {
+    x: 0, y: 0, status: "doing",
+    notes: "## Welcome\nThis is a **sample mind map**. Try dragging nodes, connecting with 🔗, and adding children left/right."
+  });
+  const s1 = mk("Session 1", { x: 280, y: -80, status: "done", color: PALETTE[0], notes: "Intro to the fundamentals." });
+  s1.children = [
+    mk("Topic A", { x: 540, y: -140, status: "done", notes: "Key concepts here." }),
+    mk("Topic B", { x: 540, y: -40, status: "doing" })
+  ];
+  const s2 = mk("Session 2", { x: 280, y: 80, color: PALETTE[1] });
+  s2.children = [
+    mk("Topic C", { x: 540, y: 40, notes: "**Important**: Review before class." }),
+    mk("Topic D", { x: 540, y: 140 })
+  ];
+  root.children = [s1, s2];
+  root.extraLinks = [];
+  return root;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ACTIONS — color/status
+   ═══════════════════════════════════════════════════════════ */
+function setNodeColor(id, color) {
+  const node = findNode(id);
+  if (!node) return;
+  snapshot();
+  node.color = color;
+  renderChart(false); renderSidebar();
+}
+function setNodeStatus(id, status) {
+  const node = findNode(id);
+  if (!node || node.status === status) return;
+  snapshot();
+  node.status = status;
+  renderChart(false); renderSidebar(); renderTabs();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TEXT MODAL
+   ═══════════════════════════════════════════════════════════ */
+function askText(title, defaultValue = "") {
+  return new Promise(resolve => {
+    const ov = document.getElementById("modalOverlay");
+    const ti = document.getElementById("modalTitle");
+    const inp = document.getElementById("modalInput");
+    const ok = document.getElementById("modalOk");
+    const cancel = document.getElementById("modalCancel");
+    ti.textContent = title; inp.value = defaultValue;
+    ov.classList.add("show");
+    setTimeout(() => { inp.focus(); inp.select(); }, 0);
+    function cleanup() {
+      ov.classList.remove("show");
+      ok.removeEventListener("click", onOk);
+      cancel.removeEventListener("click", onCancel);
+      inp.removeEventListener("keydown", onKey);
+    }
+    function onOk() { const v = inp.value.trim(); cleanup(); resolve(v || null); }
+    function onCancel() { cleanup(); resolve(null); }
+    function onKey(e) {
+      if (e.key === "Enter") { e.preventDefault(); onOk(); }
+      if (e.key === "Escape") { e.preventDefault(); onCancel(); }
+    }
+    ok.addEventListener("click", onOk);
+    cancel.addEventListener("click", onCancel);
+    inp.addEventListener("keydown", onKey);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ACTIONS — node editing
+   ═══════════════════════════════════════════════════════════ */
+async function addChildSide(side = "right") {
+  const name = await askText(side === "left" ? "New left child name" : "New right child name", "New Topic");
+  if (!name) return;
+  snapshot();
+  let parent;
+  if (selectedId) {
+    parent = findNode(selectedId);
+    if (parent.collapsed) parent.collapsed = false;
+  } else parent = treeData;
+  const pos = nextSidePosition(parent, side);
+  const n = mk(name, { x: pos.x, y: pos.y });
+  parent.children.push(n);
+  selectedId = n.id;
+  renderChart(); renderSidebar(); renderTabs();
+  setTimeout(() => {
+    const el = document.getElementById("editName");
+    if (el) { el.focus(); el.select(); }
+  }, 40);
+  maybeFocusOffscreen(n);
+}
+
+async function addSibling() {
+  if (!selectedId) return addChildSide("right");
+  const node = findNode(selectedId);
+  if (!node) return;
+  if (node.id === treeData.id) return toast("Root has no siblings", "error");
+  const parent = findParent(selectedId);
+  if (!parent) return;
+  const side = (typeof node.x === "number" && typeof parent.x === "number" && node.x < parent.x) ? "left" : "right";
+  const name = await askText("New sibling name", "New Topic");
+  if (!name) return;
+  snapshot();
+  const pos = nextSidePosition(parent, side);
+  const n = mk(name, { x: pos.x, y: pos.y });
+  parent.children.push(n);
+  selectedId = n.id;
+  renderChart(); renderSidebar(); renderTabs();
+  setTimeout(() => {
+    const el = document.getElementById("editName");
+    if (el) { el.focus(); el.select(); }
+  }, 40);
+  maybeFocusOffscreen(n);
+}
+
+function maybeFocusOffscreen(n) {
+  requestAnimationFrame(() => {
+    const t = d3.zoomTransform(svg.node());
+    const sx = n.x * t.k + t.x;
+    const sy = n.y * t.k + t.y;
+    const rect = svg.node().getBoundingClientRect();
+    if (sx < 80 || sx > rect.width - 80 || sy < 80 || sy > rect.height - 80) {
+      focusNode(n.id);
+    }
+  });
+}
+
+function deleteNode() {
+  if (!selectedId) return;
+  if (treeData.id === selectedId) return toast("Cannot delete root", "error");
+  if (!confirm("Delete this node and all its children?")) return;
+  snapshot();
+  const parent = findParent(selectedId);
+  if (!parent) return;
+  parent.children = parent.children.filter(c => c.id !== selectedId);
+  if (Array.isArray(treeData.extraLinks)) {
+    treeData.extraLinks = treeData.extraLinks.filter(l => l.source !== selectedId && l.target !== selectedId);
+  }
+  if (connectSource === selectedId) connectSource = null;
+  selectedId = null;
+  renderChart(); renderSidebar(); renderTabs();
+}
+
+function toggleCollapse() {
+  if (!selectedId) return;
+  const n = findNode(selectedId);
+  if (!n || !(n.children || []).length) return;
+  n.collapsed = !n.collapsed;
+  renderChart(false);
+  autosave();
+}
+
+function focusNode(id) {
+  const node = findNode(id);
+  if (!node || typeof node.x !== "number" || typeof node.y !== "number") return;
+  const rect = svg.node().getBoundingClientRect();
+  const currentK = d3.zoomTransform(svg.node()).k || 1;
+  const sc = currentK;
+  const tx = rect.width / 2 - node.x * sc;
+  const ty = rect.height / 2 - node.y * sc;
+  svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(sc));
+}
+
+function focusSelected() {
+  if (!selectedId) return toast("Select a node first", "error");
+  focusNode(selectedId);
+}
+
+function fitView() {
+  const g = container.node();
+  if (!g) return;
+  let bb;
+  try { bb = g.getBBox(); } catch (e) { return; }
+  if (!bb.width && !bb.height) return;
+  const rect = svg.node().getBoundingClientRect();
+  const pad = 60;
+  const sc = Math.max(0.15, Math.min(
+    Math.max(1, rect.width - 2 * pad) / Math.max(1, bb.width),
+    Math.max(1, rect.height - 2 * pad) / Math.max(1, bb.height), 1.2));
+  const tx = rect.width / 2 - (bb.x + bb.width / 2) * sc;
+  const ty = rect.height / 2 - (bb.y + bb.height / 2) * sc;
+  svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(sc));
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ACTIONS — cross links
+   ═══════════════════════════════════════════════════════════ */
+function setConnectMode(on) {
+  connectMode = !!on;
+  connectSource = null;
+  document.body.classList.toggle("connect-mode", connectMode);
+  document.getElementById("btnConnect").classList.toggle("active", connectMode);
+  const mini = document.getElementById("miniLink");
+  if (mini) mini.classList.toggle("active", connectMode);
+}
+
+function toggleConnect() {
+  if (connectMode) {
+    setConnectMode(false);
+    renderChart(false);
+    toast("Connect mode off");
+  } else {
+    setConnectMode(true);
+    renderChart(false);
+    toast("Connect mode: click source node");
+  }
+}
+
+function addExtraLink(source, target) {
+  if (source === target) return;
+  snapshot();
+  if (!Array.isArray(treeData.extraLinks)) treeData.extraLinks = [];
+  const exists = treeData.extraLinks.find(l =>
+    (l.source === source && l.target === target) ||
+    (l.source === target && l.target === source)
+  );
+  if (exists) { toast("Connection already exists", "error"); return; }
+  treeData.extraLinks.push({ id: newLinkId(), source, target });
+  renderChart(false);
+  autosave();
+  toast("Connection created", "success");
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SIDEBAR EVENTS
+   ═══════════════════════════════════════════════════════════ */
+function bindSidebar() {
+  const nameInput = document.getElementById("editName");
+  const notesInput = document.getElementById("editNotes");
+
+  let nameEditSnapshot = false, notesEditSnapshot = false;
+  nameInput.addEventListener("focus", () => {
+    if (selectedId && !nameEditSnapshot) { snapshot(); nameEditSnapshot = true; }
+  });
+  nameInput.addEventListener("blur", () => { nameEditSnapshot = false; });
+  notesInput.addEventListener("focus", () => {
+    if (selectedId && !notesEditSnapshot) { snapshot(); notesEditSnapshot = true; }
+  });
+  notesInput.addEventListener("blur", () => { notesEditSnapshot = false; });
+  nameInput.addEventListener("input", () => {
+    const n = findNode(selectedId);
+    if (!n) return;
+    n.name = nameInput.value || "Untitled";
+    renderChart(false);
+  });
+  notesInput.addEventListener("input", () => {
+    const n = findNode(selectedId);
+    if (!n) return;
+    n.notes = notesInput.value;
+    renderChart(false);
+    if (document.querySelector('.notes-tabs button.active').dataset.tab === "preview") renderNotesPreview();
+    updateStats();
+  });
+  document.querySelectorAll("#statusBtns button").forEach(b => {
+    b.addEventListener("click", () => {
+      if (!selectedId) return;
+      setNodeStatus(selectedId, b.dataset.status);
+    });
+  });
+  document.querySelectorAll(".notes-tabs button").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".notes-tabs button").forEach(x => x.classList.toggle("active", x === b));
+      const isEdit = b.dataset.tab === "edit";
+      notesInput.style.display = isEdit ? "" : "none";
+      document.getElementById("notesPreview").style.display = isEdit ? "none" : "";
+      if (!isEdit) renderNotesPreview();
+    });
+  });
+  document.querySelectorAll("#requirementControl button").forEach(b => {
+    b.addEventListener("click", () => {
+      if (!selectedId) return;
+      const node = findNode(selectedId);
+      if (!node || (node.requirement || "optional") === b.dataset.requirement) return;
+      snapshot();
+      node.requirement = b.dataset.requirement;
+      renderChart(false); renderSidebar(); renderTabs();
+    });
+  });
+  document.getElementById("btnSidebarDelete").addEventListener("click", deleteNode);
+  document.getElementById("btnSidebarClose").addEventListener("click", toggleSidebar);
+  document.getElementById("btnSidebarToggle").addEventListener("click", toggleSidebar);
+}
+function toggleSidebar() {
+  const sb = document.getElementById("sidebar");
+  sb.classList.toggle("hidden");
+  document.getElementById("stats").classList.toggle("hidden-sidebar", sb.classList.contains("hidden"));
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CONTEXT MENU (node)
+   ═══════════════════════════════════════════════════════════ */
+function showContextMenu(x, y, id) {
+  hideContextMenu();
+  selectedId = id;
+  renderChart(false); renderSidebar();
+  const node = findNode(id);
+  if (!node) return;
+
+  const menu = document.createElement("div");
+  menu.className = "context-menu";
+  menu.innerHTML = `
+    <div class="menu-item" data-act="addRight">+ Add child →</div>
+    <div class="menu-item" data-act="addLeft">+ Add child ←</div>
+    <div class="menu-item" data-act="addSibling">+ Add sibling</div>
+    <div class="menu-sep"></div>
+    <div class="menu-item" data-act="connect">🔗 Connect from here</div>
+    <div class="menu-sep"></div>
+    <div class="menu-item" data-act="collapse">${node.collapsed ? "⊞ Expand" : "⊟ Collapse"}</div>
+    <div class="menu-item" data-act="focus">◎ Focus</div>
+    <div class="menu-sep"></div>
+    <div class="menu-label">Status</div>
+    <div class="menu-item" data-act="status-todo">${node.status === "todo" ? "✓ " : ""}● Todo</div>
+    <div class="menu-item" data-act="status-doing">${node.status === "doing" ? "✓ " : ""}● Doing</div>
+    <div class="menu-item" data-act="status-done">${node.status === "done" ? "✓ " : ""}● Done</div>
+    <div class="menu-sep"></div>
+    <div class="menu-label">Color</div>
+    <div class="menu-colors" id="menuColors"></div>
+    <div class="menu-sep"></div>
+    <div class="menu-item danger" data-act="delete">🗑 Delete</div>
+  `;
+  document.body.appendChild(menu);
+  contextMenuEl = menu;
+
+  const colorsEl = menu.querySelector("#menuColors");
+  const clearBtn = document.createElement("div");
+  clearBtn.className = "menu-color clear"; clearBtn.dataset.color = "";
+  clearBtn.textContent = "×"; clearBtn.title = "Clear";
+  colorsEl.appendChild(clearBtn);
+  PALETTE.forEach(c => {
+    const d = document.createElement("div");
+    d.className = "menu-color"; d.dataset.color = c;
+    d.style.background = c;
+    colorsEl.appendChild(d);
+  });
+
+  menu.style.left = Math.min(x, window.innerWidth - menu.offsetWidth - 8) + "px";
+  menu.style.top  = Math.min(y, window.innerHeight - menu.offsetHeight - 8) + "px";
+
+  menu.addEventListener("click", e => {
+    const colorDot = e.target.closest(".menu-color");
+    if (colorDot) {
+      setNodeColor(id, colorDot.dataset.color || null);
+      hideContextMenu();
+      return;
+    }
+    const item = e.target.closest("[data-act]");
+    if (!item) return;
+    const act = item.dataset.act;
+    hideContextMenu();
+    if (act === "addRight") { selectedId = id; addChildSide("right"); }
+    else if (act === "addLeft") { selectedId = id; addChildSide("left"); }
+    else if (act === "addSibling") { selectedId = id; addSibling(); }
+    else if (act === "connect") {
+      selectedId = id;
+      setConnectMode(true);
+      connectSource = id;
+      renderChart(false);
+      toast("Now click target node");
+    }
+    else if (act === "collapse") toggleCollapse();
+    else if (act === "focus") focusNode(id);
+    else if (act === "delete") deleteNode();
+    else if (act.startsWith("status-")) setNodeStatus(id, act.slice(7));
+  });
+  setTimeout(() => document.addEventListener("click", hideContextMenu, { once: true }), 0);
+}
+function hideContextMenu() {
+  if (contextMenuEl) { contextMenuEl.remove(); contextMenuEl = null; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SEARCH
+   ═══════════════════════════════════════════════════════════ */
+function performSearch(q) {
+  searchQuery = q.toLowerCase().trim();
+  searchMatches = [];
+  searchIndex = -1;
+  if (!searchQuery) { renderChart(false); updateSearchUI(); return; }
+  walk(treeData, n => {
+    if (n.name.toLowerCase().includes(searchQuery) ||
+        (n.notes || "").toLowerCase().includes(searchQuery))
+      searchMatches.push(n.id);
+  });
+  if (searchMatches.length) {
+    searchIndex = 0;
+    selectedId = searchMatches[0];
+    revealNode(selectedId);
+    renderChart(false); renderSidebar(); focusNode(selectedId);
+  } else {
+    selectedId = null;
+    renderChart(false); renderSidebar();
+  }
+  updateSearchUI();
+}
+function revealNode(id) {
+  const path = [];
+  function rec(node) {
+    if (!node) return false;
+    if (node.id === id) return true;
+    for (const c of (node.children || [])) {
+      path.push(node);
+      if (rec(c)) return true;
+      path.pop();
+    }
+    return false;
+  }
+  if (rec(treeData)) {
+    for (const p of path) if (p.collapsed) p.collapsed = false;
+  }
+}
+function updateSearchUI() {
+  const el = document.getElementById("searchCount");
+  if (!searchQuery) { el.textContent = ""; return; }
+  if (!searchMatches.length) { el.textContent = "0 results"; return; }
+  el.textContent = `${searchIndex + 1}/${searchMatches.length}`;
+}
+function searchNext() {
+  if (!searchMatches.length) return;
+  searchIndex = (searchIndex + 1) % searchMatches.length;
+  selectedId = searchMatches[searchIndex];
+  revealNode(selectedId);
+  renderChart(false); renderSidebar(); focusNode(selectedId);
+  updateSearchUI();
+}
+function searchPrev() {
+  if (!searchMatches.length) return;
+  searchIndex = (searchIndex - 1 + searchMatches.length) % searchMatches.length;
+  selectedId = searchMatches[searchIndex];
+  revealNode(selectedId);
+  renderChart(false); renderSidebar(); focusNode(selectedId);
+  updateSearchUI();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   EXPORT
+   ═══════════════════════════════════════════════════════════ */
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function buildPayload() {
+  syncActiveTree();
+  return {
+    version: 4,
+    author: "MahiZab",
+    activeTreeId,
+    trees: trees.map(t => ({ id: t.id, name: t.name, root: t.root }))
+  };
+}
+function exportJSON() {
+  download(new Blob([JSON.stringify(buildPayload(), null, 2)], { type: "application/json" }),
+           "mind-maps.json");
+  toast("Saved JSON (" + trees.length + " maps)", "success");
+}
+function exportMarkdown() {
+  const md = treeToMarkdownFull() + "\n---\n\n*Created with Mind Map · MahiZab*\n";
+  const t = activeTree();
+  const fname = (t ? t.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") : "map") + ".md";
+  download(new Blob([md], { type: "text/markdown" }), fname || "map.md");
+  toast("Saved Markdown", "success");
+}
+function treeToMarkdown(node, depth = 0) {
+  const hash = "#".repeat(Math.min(depth + 1, 6));
+  const requirementLabel = node.requirement === "required" ? "[REQUIRED]" : "[OPTIONAL]";
+  let out = `${hash} ${requirementLabel} ${node.name}\n`;
+  if (node.notes && node.notes.trim()) {
+    for (const line of node.notes.split("\n")) out += `> ${line}\n`;
+  }
+  out += "\n";
+  for (const c of node.children) out += treeToMarkdown(c, depth + 1);
+  return out;
+}
+function treeToMarkdownFull() {
+  let md = treeToMarkdown(treeData, 0);
+  const extras = treeData.extraLinks || [];
+  if (extras.length) {
+    const nodeMap = {};
+    walk(treeData, n => { nodeMap[n.id] = n; });
+    md += "\n## Cross-links\n\n";
+    for (const l of extras) {
+      const s = nodeMap[l.source], t = nodeMap[l.target];
+      if (s && t) md += `- ${s.name} → ${t.name}\n`;
+    }
+  }
+  return md;
+}
+function inlineStyles(srcRoot, dstRoot) {
+  const srcEls = srcRoot.querySelectorAll("*");
+  const dstEls = dstRoot.querySelectorAll("*");
+  const n = Math.min(srcEls.length, dstEls.length);
+  const props = ["fill","fill-opacity","stroke","stroke-width","stroke-opacity",
+    "stroke-dasharray","stroke-linecap","stroke-linejoin",
+    "font-family","font-size","font-weight","font-style","text-anchor","opacity","paint-order"];
+  for (let i = 0; i < n; i++) {
+    const cs = window.getComputedStyle(srcEls[i]);
+    for (const p of props) {
+      const v = cs.getPropertyValue(p);
+      if (v && v !== "" && v !== "none") {
+        try { dstEls[i].style.setProperty(p, v); } catch (e) {}
+      }
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   EXPORT — buildExportSvg (FIXED: link strokes stay colored)
+   ═══════════════════════════════════════════════════════════ */
+function buildExportSvg() {
+  const svgEl = svg.node();
+  const clone = svgEl.cloneNode(true);
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+
+  // Remove zoom transform from container
+  const cc = clone.children[1] || clone.children[0];
+  if (cc && cc.tagName && cc.tagName.toLowerCase() === "g") {
+    cc.removeAttribute("transform");
+    cc.style.transform = "";
+  }
+
+  // Copy computed styles from live SVG to clone
+  inlineStyles(svgEl, clone);
+
+  // ── FIX: read actual resolved link colors from source ──
+  const rootStyle = window.getComputedStyle(document.documentElement);
+  const treeLinkStroke = (rootStyle.getPropertyValue("--text-muted").trim() || "#94a3b8");
+  const extraLinkStroke = (rootStyle.getPropertyValue("--purple").trim() || "#8b5cf6");
+
+  // ── FIX: force explicit stroke on every cloned link path ──
+  const srcLinks = svgEl.querySelectorAll("path.link");
+  const dstLinks = clone.querySelectorAll("path.link");
+  for (let i = 0; i < Math.min(srcLinks.length, dstLinks.length); i++) {
+    const srcEl = srcLinks[i];
+    const dstEl = dstLinks[i];
+    const isExtra = srcEl.classList.contains("extra");
+    const strokeVal = isExtra ? extraLinkStroke : treeLinkStroke;
+    const sw = isExtra ? "2" : "1.6";
+    // Attribute
+    dstEl.setAttribute("fill", "none");
+    dstEl.setAttribute("stroke", strokeVal);
+    dstEl.setAttribute("stroke-width", sw);
+    dstEl.setAttribute("stroke-linecap", "round");
+    // Inline style (highest priority — survives SVG-as-image)
+    dstEl.style.fill = "none";
+    dstEl.style.stroke = strokeVal;
+    dstEl.style.strokeWidth = sw;
+    dstEl.style.strokeLinecap = "round";
+    if (isExtra) {
+      dstEl.setAttribute("stroke-dasharray", "6 4");
+      dstEl.setAttribute("marker-end", "url(#arrowhead)");
+      dstEl.style.strokeDasharray = "6 4";
+      dstEl.style.markerEnd = "url(#arrowhead)";
+    } else {
+      dstEl.removeAttribute("marker-end");
+      dstEl.style.markerEnd = "none";
+    }
+  }
+
+  // ── FIX: sync marker (arrowhead) fill with theme ──
+  const markerPath = clone.querySelector("marker path");
+  if (markerPath) {
+    markerPath.setAttribute("fill", extraLinkStroke);
+    markerPath.style.fill = extraLinkStroke;
+  }
+
+  // ── Add embedded style block as backup (in case inline styles
+  //    are stripped by some viewers/rasterizers) ──
+  const styleEl = document.createElementNS("http://www.w3.org/2000/svg", "style");
+  styleEl.textContent = [
+    `.link { fill: none; stroke: ${treeLinkStroke}; stroke-width: 1.6; stroke-linecap: round; }`,
+    `.link.extra { fill: none; stroke: ${extraLinkStroke}; stroke-width: 2; stroke-dasharray: 6 4; stroke-linecap: round; }`
+  ].join("\n");
+  clone.insertBefore(styleEl, clone.firstChild);
+
+  // Metadata
+  const metadata = document.createElementNS("http://www.w3.org/2000/svg", "desc");
+  metadata.textContent = "Created with Mind Map · MahiZab";
+  clone.appendChild(metadata);
+
+  // Bounding box + viewBox
+  const bb = container.node().getBBox();
+  const pad = 40;
+  const w = Math.max((bb.width || 0) + pad * 2, 120);
+  const h = Math.max((bb.height || 0) + pad * 2, 120);
+  const vbX = (isFinite(bb.x) ? bb.x : 0) - pad;
+  const vbY = (isFinite(bb.y) ? bb.y : 0) - pad;
+  clone.setAttribute("viewBox", `${vbX} ${vbY} ${w} ${h}`);
+  clone.setAttribute("width", w);
+  clone.setAttribute("height", h);
+
+  // Background rect (behind everything else)
+  const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  bg.setAttribute("x", vbX);
+  bg.setAttribute("y", vbY);
+  bg.setAttribute("width", w);
+  bg.setAttribute("height", h);
+  bg.setAttribute("fill", darkMode ? "#0f172a" : "#ffffff");
+  const contentG = Array.from(clone.children).find(c => c.tagName && c.tagName.toLowerCase() === "g");
+  if (contentG) clone.insertBefore(bg, contentG);
+  else clone.appendChild(bg);
+
+  return { clone, w, h };
+}
+
+function exportSVG() {
+  const { clone } = buildExportSvg();
+  const xml = new XMLSerializer().serializeToString(clone);
+  download(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }), "mind-map.svg");
+  toast("Saved SVG", "success");
+}
+function exportPNG() {
+  const { clone, w, h } = buildExportSvg();
+  const xml = new XMLSerializer().serializeToString(clone);
+  const blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = () => {
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = darkMode ? "#0f172a" : "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0, w, h);
+    canvas.toBlob(b => {
+      if (!b) { toast("PNG export failed", "error"); return; }
+      download(b, "mind-map.png");
+      toast("Saved PNG", "success");
+    }, "image/png");
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = () => { toast("PNG export failed — try SVG", "error"); URL.revokeObjectURL(url); };
+  img.src = url;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   IMPORT
+   ═══════════════════════════════════════════════════════════ */
+function normalizeTreeRoot(root) {
+  if (!root || typeof root !== "object" || Array.isArray(root)) throw new Error("Tree root must be an object");
+  let count = 0;
+  const sanitize = (node, depth = 0) => {
+    if (!node || typeof node !== "object" || Array.isArray(node)) throw new Error("Invalid node in tree");
+    if (depth > 200) throw new Error("Tree is too deeply nested");
+    if (++count > 20000) throw new Error("Tree contains too many nodes");
+    const out = {
+      id: newId(),
+      name: typeof node.name === "string" ? node.name.slice(0, 5000) : "Untitled",
+      notes: typeof node.notes === "string" ? node.notes.slice(0, 100000) : "",
+      status: ["todo", "doing", "done"].includes(node.status) ? node.status : "todo",
+      requirement: node.requirement === "required" ? "required" : "optional",
+      color: typeof node.color === "string" && /^#[0-9a-f]{6}$/i.test(node.color) ? node.color : null,
+      collapsed: !!node.collapsed,
+      x: typeof node.x === "number" && isFinite(node.x) ? node.x : undefined,
+      y: typeof node.y === "number" && isFinite(node.y) ? node.y : undefined,
+      children: []
+    };
+    if (node.children !== undefined && !Array.isArray(node.children)) throw new Error("Node children must be an array");
+    out.children = (node.children || []).map(child => sanitize(child, depth + 1));
+    return out;
+  };
+  const clean = sanitize(root);
+  const rawExtras = Array.isArray(root.extraLinks) ? root.extraLinks : [];
+  const oldToNew = new Map();
+  (function pair(oldN, newN) {
+    if (!oldN || !newN) return;
+    if (oldN.id) oldToNew.set(oldN.id, newN.id);
+    const oC = oldN.children || [];
+    const nC = newN.children || [];
+    for (let i = 0; i < Math.min(oC.length, nC.length); i++) pair(oC[i], nC[i]);
+  })(root, clean);
+  clean.extraLinks = [];
+  for (const l of rawExtras) {
+    if (!l || typeof l !== "object") continue;
+    const s = oldToNew.get(l.source);
+    const t = oldToNew.get(l.target);
+    if (s && t && s !== t) {
+      clean.extraLinks.push({ id: newLinkId(), source: s, target: t });
+    }
+  }
+  autoColorTopLevel(clean);
+  return clean;
+}
+
+function loadJSONPayload(data) {
+  let preparedTrees, preparedActiveId;
+  if (data && Array.isArray(data.trees) && data.trees.length) {
+    if (data.trees.length > 200) throw new Error("Too many maps in file");
+    preparedTrees = data.trees.map(t => {
+      if (!t || typeof t !== "object" || !t.root || typeof t.root !== "object") throw new Error("Invalid tree entry");
+      const treeName = typeof t.name === "string" ? t.name.slice(0, 500) : "Untitled";
+      const root = normalizeTreeRoot(t.root);
+      ensurePositions(root);
+      return { id: newTreeId(), name: treeName || "Untitled", root };
+    });
+    const idx = data.trees.findIndex(t => t && t.id === data.activeTreeId);
+    preparedActiveId = preparedTrees[idx >= 0 ? idx : 0].id;
+  } else if (data && typeof data === "object" && !Array.isArray(data) && typeof data.name === "string") {
+    const root = normalizeTreeRoot(data);
+    ensurePositions(root);
+    preparedTrees = [{ id: newTreeId(), name: data.name.slice(0, 500) || "Map", root }];
+    preparedActiveId = preparedTrees[0].id;
+  } else {
+    throw new Error("Unsupported JSON structure");
+  }
+  trees = preparedTrees;
+  activeTreeId = preparedActiveId;
+  treeData = trees.find(t => t.id === activeTreeId).root;
+  selectedId = null;
+  setConnectMode(false);
+  undoStack = []; redoStack = []; updateUndoButtons();
+  renderTabs(); renderChart(); renderSidebar();
+  requestAnimationFrame(() => fitView());
+}
+function importFromFile(file) {
+  if (file.size > 10 * 1024 * 1024) { toast("File too large (max 10 MB)", "error"); return; }
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      loadJSONPayload(JSON.parse(ev.target.result));
+      autosave();
+      toast("Loaded", "success");
+    } catch (err) {
+      console.error("Import failed:", err);
+      toast(err && err.message ? err.message.slice(0, 110) : "Could not load file", "error");
+    }
+  };
+  r.onerror = () => toast("Could not read the file", "error");
+  r.readAsText(file);
+}
+function importMarkdown(md) {
+  const lines = md.split("\n");
+  const root = mk("Untitled");
+  const stack = [{ depth: -1, node: root }];
+  let noteTarget = null;
+  for (let raw of lines) {
+    const line = raw.replace(/\r$/, "");
+    if (!line.trim()) { noteTarget = null; continue; }
+    if (line.match(/^>\s?/)) {
+      if (noteTarget) {
+        const note = line.replace(/^>\s?/, "");
+        noteTarget.notes = noteTarget.notes ? noteTarget.notes + "\n" + note : note;
+      }
+      continue;
+    }
+    const h = line.match(/^(#{1,6})\s+(.*)$/);
+    if (h) {
+      const depth = h[1].length - 1;
+      const name = h[2].trim();
+      const n = mk(name);
+      while (stack.length && stack[stack.length - 1].depth >= depth) stack.pop();
+      const parent = stack[stack.length - 1]?.node || root;
+      parent.children.push(n);
+      stack.push({ depth, node: n });
+      noteTarget = n;
+      continue;
+    }
+    const li = line.match(/^(\s*)[-*]\s+(.*)$/);
+    if (li) {
+      const depth = Math.floor(li[1].length / 2) + 6;
+      const name = li[2].trim();
+      const n = mk(name);
+      while (stack.length && stack[stack.length - 1].depth >= depth) stack.pop();
+      const parent = stack[stack.length - 1]?.node || root;
+      parent.children.push(n);
+      stack.push({ depth, node: n });
+      noteTarget = n;
+    }
+  }
+  let result = root;
+  if (root.children.length === 1 && !root.notes.trim()) result = root.children[0];
+  assignIds(result);
+  ensurePositions(result);
+  autoColorTopLevel(result);
+  result.extraLinks = [];
+
+  syncActiveTree();
+  const t = { id: newTreeId(), name: result.name || "Imported", root: result };
+  trees.push(t);
+  activateTree(t.id, { silent: true });
+  renderTabs();
+  toast("Imported (new tab)", "success");
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SHARE URL
+   ═══════════════════════════════════════════════════════════ */
+function shareLink() {
+  try {
+    const json = JSON.stringify(buildPayload());
+    const b64 = btoa(unescape(encodeURIComponent(json)));
+    const url = `${location.origin}${location.pathname}#data=${b64}`;
+    navigator.clipboard.writeText(url).then(
+      () => toast("Link copied", "success"),
+      () => { toast("Copy failed — link in console", "error"); console.log("Share link:", url); }
+    );
+  } catch (e) { toast("Share failed", "error"); }
+}
+function tryLoadFromHash() {
+  if (!location.hash.startsWith("#data=")) return false;
+  try {
+    const json = decodeURIComponent(escape(atob(location.hash.slice(6))));
+    loadJSONPayload(JSON.parse(json));
+    return true;
+  } catch { return false; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════════════════════════ */
+function toast(msg, type = "") {
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("show"));
+  setTimeout(() => {
+    el.classList.remove("show");
+    setTimeout(() => el.remove(), 300);
+  }, 2200);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   AUTOSAVE
+   ═══════════════════════════════════════════════════════════ */
+function autosave() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildPayload())); }
+  catch (err) { console.warn("Autosave unavailable:", err); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════════════════ */
+(function init() {
+  applyTheme();
+
+  let restored = false;
+  if (tryLoadFromHash()) {
+    restored = true;
+  } else {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) { loadJSONPayload(JSON.parse(saved)); restored = true; }
+    } catch (e) {}
+  }
+  if (!restored) {
+    idCounter = 0; treeIdCounter = 0;
+    const root = defaultRoot();
+    autoColorTopLevel(root);
+    const t = { id: newTreeId(), name: "Course Title", root };
+    trees = [t];
+    activeTreeId = t.id;
+    treeData = root;
+    renderTabs();
+    renderChart(false);
+    fitView();
+    updateUndoButtons();
+  }
+
+  bindSidebar();
+
+  // Header buttons
+  document.getElementById("btnAddChild").onclick = () => addChildSide("right");
+  document.getElementById("btnAddChildLeft").onclick = () => addChildSide("left");
+  document.getElementById("btnAddSibling").onclick = addSibling;
+  document.getElementById("btnConnect").onclick = toggleConnect;
+  document.getElementById("btnToggle").onclick = toggleCollapse;
+  document.getElementById("btnFocus").onclick = focusSelected;
+  document.getElementById("btnFit").onclick = fitView;
+  document.getElementById("btnUndo").onclick = undo;
+  document.getElementById("btnRedo").onclick = redo;
+  document.getElementById("btnSave").onclick = exportJSON;
+  document.getElementById("btnLoad").onclick = () => document.getElementById("fileInput").click();
+  document.getElementById("fileInput").onchange = e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) importFromFile(f);
+    e.target.value = "";
+  };
+  document.getElementById("btnShare").onclick = shareLink;
+  document.getElementById("btnNew").onclick = newTreeFlow;
+  document.getElementById("btnNewTab").onclick = newTreeFlow;
+  document.getElementById("btnTheme").onclick = () => {
+    darkMode = !darkMode;
+    applyTheme();
+    renderChart(false);
+  };
+  document.getElementById("btnHelp").onclick = () => document.getElementById("helpOverlay").classList.add("show");
+  document.getElementById("helpClose").onclick = () => document.getElementById("helpOverlay").classList.remove("show");
+  document.getElementById("helpOverlay").onclick = e => {
+    if (e.target.id === "helpOverlay") e.currentTarget.classList.remove("show");
+  };
+
+  // Mini toolbar (mobile)
+  document.getElementById("miniAdd").onclick = () => addChildSide("right");
+  document.getElementById("miniAddLeft").onclick = () => addChildSide("left");
+  document.getElementById("miniLink").onclick = toggleConnect;
+  document.getElementById("miniFit").onclick = fitView;
+  document.getElementById("miniSidebar").onclick = toggleSidebar;
+
+  // Export menu
+  const exportMenu = document.getElementById("exportMenu");
+  document.getElementById("btnExport").onclick = e => {
+    e.stopPropagation();
+    const r = e.currentTarget.getBoundingClientRect();
+    exportMenu.style.left = Math.min(r.left, window.innerWidth - 220) + "px";
+    exportMenu.style.top = (r.bottom + 4) + "px";
+    exportMenu.style.display = "";
+  };
+  document.addEventListener("click", () => { exportMenu.style.display = "none"; });
+  exportMenu.addEventListener("click", e => {
+    const item = e.target.closest("[data-format]");
+    if (!item) return;
+    const f = item.dataset.format;
+    if (f === "json") exportJSON();
+    else if (f === "md") exportMarkdown();
+    else if (f === "svg") exportSVG();
+    else if (f === "png") exportPNG();
+  });
+
+  // Import markdown
+  const importOverlay = document.getElementById("importOverlay");
+  document.getElementById("btnImportMd").onclick = () => {
+    document.getElementById("importMdText").value = "";
+    importOverlay.classList.add("show");
+    setTimeout(() => document.getElementById("importMdText").focus(), 30);
+  };
+  document.getElementById("importMdCancel").onclick = () => importOverlay.classList.remove("show");
+  document.getElementById("importMdOk").onclick = () => {
+    const md = document.getElementById("importMdText").value;
+    if (!md.trim()) { toast("Empty markdown", "error"); return; }
+    importOverlay.classList.remove("show");
+    importMarkdown(md);
+  };
+
+  // Search
+  const searchInput = document.getElementById("searchInput");
+  let searchTimer = null;
+  searchInput.oninput = () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => performSearch(searchInput.value), 180);
+  };
+  searchInput.onkeydown = e => {
+    if (e.key === "Enter") { e.preventDefault(); searchNext(); }
+    if (e.key === "Escape") { searchInput.value = ""; performSearch(""); searchInput.blur(); }
+  };
+  document.getElementById("btnSearchNext").onclick = searchNext;
+  document.getElementById("btnSearchPrev").onclick = searchPrev;
+
+  // Canvas deselect / cancel connect
+  svg.on("click", () => {
+    if (connectMode) {
+      setConnectMode(false);
+      renderChart(false);
+      return;
+    }
+    if (selectedId !== null) {
+      selectedId = null;
+      renderChart(false); renderSidebar();
+    }
+  });
+
+  // Keyboard
+  document.addEventListener("keydown", e => {
+    const tag = (e.target.tagName || "").toLowerCase();
+    const inInput = tag === "input" || tag === "textarea";
+    const mod = e.ctrlKey || e.metaKey;
+
+    if (mod && e.key.toLowerCase() === "z" && !e.shiftKey) {
+      if (!inInput) { e.preventDefault(); undo(); }
+    } else if ((mod && e.key.toLowerCase() === "y") || (mod && e.shiftKey && e.key.toLowerCase() === "z")) {
+      if (!inInput) { e.preventDefault(); redo(); }
+    } else if (mod && e.key.toLowerCase() === "s") {
+      e.preventDefault(); exportJSON();
+    } else if (mod && e.key.toLowerCase() === "f") {
+      e.preventDefault(); searchInput.focus(); searchInput.select();
+    } else if (inInput) {
+      return;
+    } else if (e.key === "Enter") {
+      if (selectedId) { e.preventDefault(); addChildSide(e.shiftKey ? "left" : "right"); }
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      if (selectedId) { e.preventDefault(); deleteNode(); }
+    } else if (e.key === " ") {
+      if (selectedId) { e.preventDefault(); toggleCollapse(); }
+    } else if (e.key === "Escape") {
+      if (connectMode) { setConnectMode(false); renderChart(false); }
+      else { selectedId = null; renderChart(false); renderSidebar(); hideContextMenu(); }
+    } else if (e.key === "?") {
+      document.getElementById("helpOverlay").classList.add("show");
+    }
+  });
+
+  window.addEventListener("beforeunload", autosave);
+
+  // Re-focus on resize
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (selectedId) {
+        const n = findNode(selectedId);
+        if (n) focusNode(n.id);
+      }
+    }, 200);
+  });
+})();
+
+})();
+</script>
+</body>
+</html>
