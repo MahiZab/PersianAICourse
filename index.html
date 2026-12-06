@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>هوش مصنوعی چیست و چه کسانی آن را ساختند؟</title>
+
+    <!-- Google Fonts: Vazirmatn for crisp Persian typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.4s ease-out forwards',
+                        'slide-up': 'slideUp 0.45s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(16px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans antialiased bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 selection:bg-indigo-500 selection:text-white overflow-x-hidden">
+
+    <!-- Background decorative glow -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-indigo-500/15 dark:bg-indigo-600/20 blur-3xl"></div>
+        <div class="absolute top-1/3 -left-32 w-96 h-96 rounded-full bg-cyan-500/15 dark:bg-cyan-500/15 blur-3xl"></div>
+        <div class="absolute bottom-0 right-1/4 w-80 h-80 rounded-full bg-violet-500/10 dark:bg-violet-600/15 blur-3xl"></div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-white/80 dark:bg-slate-950/80 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Logo / Brand -->
+            <a href="#top" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                    </svg>
+                </div>
+                <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">دانشنامه هوش مصنوعی</span>
+            </a>
+
+            <!-- Navigation Links (Desktop) -->
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+                <a href="#branches" class="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">شاخه‌های اصلی</a>
+                <a href="#timeline" class="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">خط زمانی</a>
+                <a href="#pioneers" class="hover:text-indigo-600 dark:hover:text-cyan-400 transition-colors">سازندگان و پیشگامان</a>
+            </nav>
+
+            <!-- Theme Toggle Button -->
+            <button id="theme-toggle" type="button" aria-label="تغییر حالت شب و روز"
+                class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer">
+                <!-- Sun icon (shown in dark mode) -->
+                <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <!-- Moon icon (shown in light mode) -->
+                <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+                <span class="hidden sm:inline" id="theme-label">حالت روز</span>
+            </button>
+        </div>
+    </header>
+
+    <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+
+        <!-- 1. HERO SECTION -->
+        <section class="pt-14 pb-16 sm:pt-20 sm:pb-24 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/80 mb-6 animate-fade-in">
+                <span class="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
+                راهنمای تعاملی تاریخچه و مفاهیم پایه AI
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight text-slate-900 dark:text-white mb-6">
+                هوش مصنوعی چیست و
+                <span class="bg-gradient-to-l from-indigo-600 via-violet-500 to-cyan-500 dark:from-indigo-400 dark:via-violet-400 dark:to-cyan-400 bg-clip-text text-transparent">
+                    چه کسانی آن را ساختند؟
+                </span>
+            </h1>
+
+            <p class="max-w-3xl mx-auto text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300 mb-10">
+                <strong class="text-slate-900 dark:text-white">هوش مصنوعی (Artificial Intelligence)</strong> شاخه‌ای از علوم کامپیوتر است که به ساخت سیستم‌ها و ماشین‌هایی می‌پردازد که می‌توانند وظایفی نیازمند هوش انسانی — مانند یادگیری، استدلال، حل مسئله، درک زبان و تشخیص الگوها — را انجام دهند. برخلاف نرم‌افزارهای سنتی، سیستم‌های مدرن از داده‌ها یاد می‌گیرند و عملکرد خود را به مرور بهبود می‌بخشند.
+            </p>
+
+            <!-- Hero Quick Action Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <a href="#branches" class="px-6 py-3 rounded-xl font-semibold text-sm sm:text-base bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/25 transition-all hover:-translate-y-0.5">
+                    کاوش در شاخه‌های هوش مصنوعی
+                </a>
+                <a href="#pioneers" class="px-6 py-3 rounded-xl font-semibold text-sm sm:text-base bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all hover:-translate-y-0.5">
+                    آشنایی با سازندگان
+                </a>
+            </div>
+
+            <!-- Quick Stats Strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto mt-14">
+                <div class="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-sm">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">۱۹۵۰</div>
+                    <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">آغاز نظری با آزمون تورینگ</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-sm">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-cyan-600 dark:text-cyan-400">۱۹۵۶</div>
+                    <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">تولد نام در دارتموث</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-sm">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-violet-600 dark:text-violet-400">۴</div>
+                    <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">شاخه کلیدی و بنیادین</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 backdrop-blur-sm">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">۷+</div>
+                    <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">چهره پیشگام تاریخ‌ساز</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. CORE BRANCHES OF AI SECTION -->
+        <section id="branches" class="py-14 scroll-mt-20">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">معماری دانش</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">شاخه‌های اصلی هوش مصنوعی</h2>
+                </div>
+                <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md">
+                    روی هر شاخه کلیک کنید تا سازوکار، تفاوت‌ها و کاربردهای واقعی آن را ببینید.
+                </p>
+            </div>
+
+            <!-- Interactive Branch Selector Tabs -->
+            <div id="branch-tabs" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6" role="tablist">
+                <!-- Populated dynamically by JS -->
+            </div>
+
+            <!-- Active Branch Detail Panel -->
+            <div id="branch-detail" class="rounded-3xl p-6 sm:p-8 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/40 dark:shadow-none transition-all">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- 3. INTERACTIVE CHRONOLOGICAL TIMELINE -->
+        <section id="timeline" class="py-16 scroll-mt-20">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">سفر در زمان</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">خط زمانی تاریخچه هوش مصنوعی</h2>
+                </div>
+
+                <!-- Era Filter Buttons -->
+                <div id="timeline-filters" class="flex flex-wrap gap-2">
+                    <button data-era="all" class="timeline-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-indigo-600 text-white shadow-md shadow-indigo-600/25">
+                        همه دوران‌ها
+                    </button>
+                    <button data-era="classic" class="timeline-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+                        دوران کلاسیک (۱۹۵۰–۱۹۵۹)
+                    </button>
+                    <button data-era="neural" class="timeline-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+                        انقلاب شبکه‌های عصبی
+                    </button>
+                    <button data-era="modern" class="timeline-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+                        عصر مدرن (۲۰۱۷ تا امروز)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Timeline Container -->
+            <div class="relative pr-6 sm:pr-10 border-r-2 border-indigo-200 dark:border-slate-800 space-y-6" id="timeline-list">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- 4. FILTERABLE KEY PIONEERS GRID -->
+        <section id="pioneers" class="py-16 scroll-mt-20">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">معماران هوش</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">چهره‌های کلیدی و سازندگان هوش مصنوعی</h2>
+                </div>
+
+                <!-- Pioneer Category Filters -->
+                <div id="pioneer-filters" class="flex flex-wrap gap-2">
+                    <button data-group="all" class="pioneer-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-indigo-600 text-white shadow-md shadow-indigo-600/25">
+                        همه چهره‌ها
+                    </button>
+                    <button data-group="founders" class="pioneer-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+                        بنیان‌گذاران کلاسیک
+                    </button>
+                    <button data-group="godfathers" class="pioneer-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+                        پدرخوانده‌های یادگیری عمیق
+                    </button>
+                    <button data-group="modern" class="pioneer-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+                        رهبران عصر مدرن
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pioneers Grid -->
+            <div id="pioneers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800/80 bg-white/60 dark:bg-slate-950/60 backdrop-blur-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+            <p>ساخته‌شده برای درک شفاف و تعاملی تاریخچه و مفاهیم هوش مصنوعی.</p>
+            <a href="#top" class="inline-flex items-center gap-1.5 font-medium text-indigo-600 dark:text-cyan-400 hover:underline">
+                بازگشت به بالا
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+    <!-- Pioneer Detail Modal -->
+    <div id="pioneer-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+        <div id="modal-card" class="relative w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-6 sm:p-8 animate-slide-up">
+            <button id="modal-close" type="button" aria-label="بستن پنجره"
+                class="absolute top-5 left-5 w-9 h-9 rounded-xl flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 transition-colors cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div id="modal-content">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Application Script -->
+    <script>
+        (function () {
+            'use strict';
+
+            // ==========================================
+            // 1. DATA DEFINITIONS
+            // ==========================================
+
+            const branchesData = [
+                {
+                    id: 'ml',
+                    title: 'یادگیری ماشین',
+                    enTitle: 'Machine Learning',
+                    color: 'indigo',
+                    badge: 'پایه و اساس',
+                    summary: 'الگوریتم‌هایی که بدون برنامه‌نویسی صریح برای هر حالت، از داده‌ها الگو استخراج می‌کنند و پیش‌بینی انجام می‌دهند.',
+                    details: 'در یادگیری ماشین، به جای اینکه تمام قوانین را به صورت دستی در کد بنویسیم، حجم زیادی از داده‌های تاریخی را در اختیار مدل قرار می‌دهیم. مدل با تحلیل این داده‌ها، روابط پنهان را کشف کرده و می‌تواند درباره داده‌های جدید تصمیم‌گیری یا پیش‌بینی کند.',
+                    examples: ['تشخیص ایمیل‌های اسپم', 'سیستم‌های پیشنهاددهنده فیلم و کالا', 'تشخیص تراکنش‌های بانکی مشکوک', 'پیش‌بینی قیمت و تقاضا'],
+                    icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`
+                },
+                {
+                    id: 'dl',
+                    title: 'یادگیری عمیق',
+                    enTitle: 'Deep Learning',
+                    color: 'cyan',
+                    badge: 'شبکه‌های عصبی چندلایه',
+                    summary: 'زیرمجموعه‌ای از یادگیری ماشین که از شبکه‌های عصبی چندلایه (الهام‌گرفته از مغز انسان) برای پردازش داده‌های پیچیده استفاده می‌کند.',
+                    details: 'یادگیری عمیق با استفاده از لایه‌های متعدد نورون‌های مصنوعی، ویژگی‌های پیچیده را به صورت خودکار از داده‌های خام مانند تصویر، صدا و ویدئو استخراج می‌کند. قدرت پردازشی پردازنده‌های گرافیکی (GPU) باعث جهش بزرگ این شاخه در دهه ۲۰۱۰ شد.',
+                    examples: ['تشخیص چهره و اشیا در تصاویر', 'خودروهای خودران', 'تشخیص تومور در تصاویر پزشکی', 'تبدیل گفتار به متن دقیق'],
+                    icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`
+                },
+                {
+                    id: 'nlp',
+                    title: 'پردازش زبان طبیعی',
+                    enTitle: 'Natural Language Processing (NLP)',
+                    color: 'violet',
+                    badge: 'درک و تولید زبان',
+                    summary: 'توانمندسازی ماشین‌ها برای درک، تحلیل، ترجمه و تولید زبان طبیعی انسان به شکل دقیق و معنادار.',
+                    details: 'زبان انسان پر از ابهام، کنایه و ساختارهای پیچیده است. پردازش زبان طبیعی پل ارتباطی میان زبان انسان و منطق کامپیوتر است و به سیستم‌ها اجازه می‌دهد متون را خلاصه کنند، احساسات نویسنده را تشخیص دهند و به پرسش‌ها پاسخ دهند.',
+                    examples: ['مترجم‌های هوشمند ماشینی', 'دستیارهای صوتی هوشمند', 'تحلیل احساسات نظرات کاربران', 'خلاصه‌سازی خودکار اسناد و مقالات'],
+                    icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>`
+                },
+                {
+                    id: 'genai',
+                    title: 'هوش مصنوعی مولد',
+                    enTitle: 'Generative AI',
+                    color: 'emerald',
+                    badge: 'خلق محتوای جدید',
+                    summary: 'نسل جدید سیستم‌های هوش مصنوعی که قادر به خلق محتوای کاملاً تازه از جمله متن، تصویر، کد برنامه‌نویسی، موسیقی و ویدئو هستند.',
+                    details: 'هوش مصنوعی مولد با تکیه بر معماری‌های پیشرفته‌ای مانند ترنسفورمرها (Transformers) و مدل‌های انتشار (Diffusion)، نه تنها الگوها را تشخیص می‌دهد، بلکه می‌تواند بر اساس دستورات کاربر، آثار خلاقانه و کاربردی جدید تولید کند.',
+                    examples: ['مدل‌های زبانی بزرگ و چت‌بات‌های پیشرفته', 'تولید تصویر و طراحی گرافیکی از روی متن', 'کمک‌یارهای برنامه‌نویسی و تولید کد', 'طراحی ساختار پروتئین‌ها و داروهای جدید'],
+                    icon: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>`
+                }
+            ];
+
+            const timelineData = [
+                {
+                    id: 't1950',
+                    year: '۱۹۵۰',
+                    era: 'classic',
+                    eraLabel: 'دوران کلاسیک',
+                    title: 'بنیان‌گذاری نظری و آزمون تورینگ',
+                    people: 'آلن تورینگ (Alan Turing)',
+                    shortDesc: 'انتشار مقاله تاریخی «ماشین‌های محاسبه‌گر و هوش» و طرح پرسش بنیادین: آیا ماشین‌ها می‌توانند فکر کنند؟',
+                    fullDesc: 'آلن تورینگ، ریاضی‌دان نابغه بریتانیایی، «آزمون تورینگ» (بازی تقلید) را پیشنهاد داد؛ معیاری که در آن اگر یک ماشین بتواند در گفت‌وگوی متنی چنان پاسخ دهد که داور انسانی نتواند آن را از یک انسان واقعی تشخیص دهد، آن ماشین هوشمند محسوب می‌شود.'
+                },
+                {
+                    id: 't1956',
+                    year: '۱۹۵۶',
+                    era: 'classic',
+                    eraLabel: 'دوران کلاسیک',
+                    title: 'تولد رسمی هوش مصنوعی در کنفرانس دارتموث',
+                    people: 'جان مک‌کارتی، ماروین مینسکی، کلود شانون و ناتانیل روچستر',
+                    shortDesc: 'ابداع اصطلاح «هوش مصنوعی» و شکل‌گیری این حوزه به عنوان یک رشته علمی و دانشگاهی مستقل.',
+                    fullDesc: 'در تابستان ۱۹۵۶، گروهی از پژوهشگران برجسته در کالج دارتموث گرد هم آمدند. جان مک‌کارتی برای نخستین بار عبارت Artificial Intelligence را به کار برد و چشم‌اندازی ترسیم کرد که در آن هر جنبه از یادگیری و هوش را می‌توان آن‌قدر دقیق توصیف کرد که ماشینی برای شبیه‌سازی آن ساخته شود.'
+                },
+                {
+                    id: 't1950s',
+                    year: 'دهه ۱۹۵۰',
+                    era: 'classic',
+                    eraLabel: 'دوران کلاسیک',
+                    title: 'نخستین برنامه‌های حل مسئله و یادگیری',
+                    people: 'آلن نیول، هربرت سایمون و آرتور ساموئل',
+                    shortDesc: 'ساخت نخستین برنامه‌هایی که قضیه‌های ریاضی را اثبات می‌کردند و از طریق بازی یاد می‌گرفتند.',
+                    fullDesc: 'آلن نیول و هربرت سایمون برنامه Logic Theorist را نوشتند که توانست ده‌ها قضیه منطق ریاضی را اثبات کند. هم‌زمان، آرتور ساموئل برنامه‌ای برای بازی چکرز ساخت که با بازی کردن مداوم، استراتژی خود را بهبود می‌بخشید و اصطلاح «یادگیری ماشین» را رواج داد.'
+                },
+                {
+                    id: 't1986',
+                    year: '۱۹۸۶',
+                    era: 'neural',
+                    eraLabel: 'انقلاب شبکه‌های عصبی',
+                    title: 'الگوریتم پس‌انتشار خطا (Backpropagation)',
+                    people: 'جفری هینتون، دیوید راملهارت و رونالد ویلیامز',
+                    shortDesc: 'توسعه عملی روشی کارآمد برای آموزش شبکه‌های عصبی چندلایه که زیربنای یادگیری عمیق شد.',
+                    fullDesc: 'انتشار مقاله مشهور این سه پژوهشگر نشان داد که چگونه شبکه‌های عصبی می‌توانند با محاسبه خطا در خروجی و بازگرداندن آن به لایه‌های قبلی، وزن‌های خود را تنظیم کنند. این الگوریتم هنوز هم ستون فقرات آموزش مدل‌های هوش مصنوعی مدرن است.'
+                },
+                {
+                    id: 't2012',
+                    year: '۲۰۱۲',
+                    era: 'neural',
+                    eraLabel: 'انقلاب شبکه‌های عصبی',
+                    title: 'جهش یادگیری عمیق با مدل AlexNet',
+                    people: 'جفری هینتون، الکس کریژفسکی و ایلیا سوتسکور',
+                    shortDesc: 'پیروزی قاطع در مسابقه تشخیص تصویر ImageNet با کمک پردازنده‌های گرافیکی (GPU).',
+                    fullDesc: 'مدل AlexNet با کاهش چشمگیر نرخ خطا در تشخیص تصاویر، جامعه علمی را شگفت‌زده کرد. این رویداد نقطه عطفی بود که ثابت کرد ترکیب شبکه‌های عصبی عمیق، داده‌های کلان و قدرت پردازش GPU می‌تواند انقلابی در هوش مصنوعی ایجاد کند.'
+                },
+                {
+                    id: 't2017',
+                    year: '۲۰۱۷ تا امروز',
+                    era: 'modern',
+                    eraLabel: 'عصر مدرن',
+                    title: 'معماری ترنسفورمر، مدل‌های زبانی بزرگ و DeepMind',
+                    people: 'پژوهشگران معماری Transformer و دمیس هاسابیس (DeepMind)',
+                    shortDesc: 'ظهور مدل‌های زبانی بزرگ، هوش مصنوعی مولد و دستاوردهای علمی مانند AlphaGo و AlphaFold.',
+                    fullDesc: 'معرفی معماری ترنسفورمر (Transformer) در سال ۲۰۱۷ راه را برای مدل‌های زبانی بزرگ (LLM) و هوش مصنوعی مولد هموار کرد. در کنار آن، دمیس هاسابیس و تیم DeepMind با شکست قهرمان جهان در بازی Go (پروژه AlphaGo) و حل معمای ۵۰ ساله تاخوردگی پروتئین‌ها (پروژه AlphaFold) مرزهای علم و فناوری را جابه‌جا کردند.'
+                }
+            ];
+
+            const pioneersData = [
+                {
+                    id: 'turing',
+                    name: 'آلن تورینگ',
+                    enName: 'Alan Turing',
+                    initials: 'آت',
+                    group: 'founders',
+                    groupLabel: 'بنیان‌گذار کلاسیک',
+                    era: '۱۹۱۲ – ۱۹۵۴',
+                    role: 'پدر علوم کامپیوتر و هوش مصنوعی نظری',
+                    accent: 'from-indigo-500 to-blue-600',
+                    achievements: [
+                        'طراحی مفهوم «ماشین تورینگ» به عنوان پایه ریاضی کامپیوترهای مدرن',
+                        'انتشار مقاله تاریخی «ماشین‌های محاسبه‌گر و هوش» در سال ۱۹۵۰',
+                        'ابداع «آزمون تورینگ» برای سنجش هوشمندی ماشین‌ها'
+                    ],
+                    quote: 'ما تنها می‌توانیم فاصله کوتاهی از آینده را ببینیم، اما همان‌قدر کافی است تا بدانیم کارهای زیادی برای انجام دادن وجود دارد.'
+                },
+                {
+                    id: 'mccarthy',
+                    name: 'جان مک‌کارتی',
+                    enName: 'John McCarthy',
+                    initials: 'جم',
+                    group: 'founders',
+                    groupLabel: 'بنیان‌گذار کلاسیک',
+                    era: '۱۹۲۷ – ۲۰۱۱',
+                    role: 'ابداع‌کننده نام «هوش مصنوعی» و سازنده زبان Lisp',
+                    accent: 'from-cyan-500 to-teal-600',
+                    achievements: [
+                        'برگزاری کنفرانس تاریخی دارتموث در سال ۱۹۵۶ و ابداع اصطلاح Artificial Intelligence',
+                        'طراحی زبان برنامه‌نویسی Lisp که ده‌ها سال زبان اصلی پژوهش‌های هوش مصنوعی بود',
+                        'دریافت جایزه تورینگ در سال ۱۹۷۱ به پاس خدمات بنیادین به هوش مصنوعی'
+                    ],
+                    quote: 'به محض اینکه چیزی کار کند، دیگر کسی به آن هوش مصنوعی نمی‌گوید.'
+                },
+                {
+                    id: 'minsky',
+                    name: 'ماروین مینسکی',
+                    enName: 'Marvin Minsky',
+                    initials: 'مم',
+                    group: 'founders',
+                    groupLabel: 'بنیان‌گذار کلاسیک',
+                    era: '۱۹۲۷ – ۲۰۱۶',
+                    role: 'هم‌بنیان‌گذار آزمایشگاه هوش مصنوعی MIT',
+                    accent: 'from-violet-500 to-purple-600',
+                    achievements: [
+                        'تأسیس آزمایشگاه هوش مصنوعی دانشگاه MIT و هدایت نسل اول پژوهشگران',
+                        'ساخت یکی از نخستین شبیه‌سازهای شبکه عصبی (SNARC) در سال ۱۹۵۱',
+                        'نظریه‌پردازی درباره ساختار ذهن انسان و ماشین (کتاب جامعه ذهن)'
+                    ],
+                    quote: 'مغز انسان در واقع یک ماشین گوشتی فوق‌العاده پیچیده است.'
+                },
+                {
+                    id: 'hinton',
+                    name: 'جفری هینتون',
+                    enName: 'Geoffrey Hinton',
+                    initials: 'جه',
+                    group: 'godfathers',
+                    groupLabel: 'پدرخوانده یادگیری عمیق',
+                    era: 'متولد ۱۹۴۷',
+                    role: 'پیشگام شبکه‌های عصبی عمیق و برنده نوبل فیزیک و جایزه تورینگ',
+                    accent: 'from-amber-500 to-orange-600',
+                    achievements: [
+                        'توسعه و رواج الگوریتم پس‌انتشار خطا (Backpropagation) در سال ۱۹۸۶',
+                        'هدایت تیم سازنده AlexNet در سال ۲۰۱۲ و آغاز انقلاب یادگیری عمیق مدرن',
+                        'دریافت جایزه تورینگ (۲۰۱۸) و جایزه نوبل فیزیک (۲۰۲۴)'
+                    ],
+                    quote: 'برای درک هوش، باید بفهمیم که چگونه شبکه‌های بزرگ نورونی از تجربه یاد می‌گیرند.'
+                },
+                {
+                    id: 'lecun',
+                    name: 'یان لکان',
+                    enName: 'Yann LeCun',
+                    initials: 'یل',
+                    group: 'godfathers',
+                    groupLabel: 'پدرخوانده یادگیری عمیق',
+                    era: 'متولد ۱۹۶۰',
+                    role: 'مخترع شبکه‌های عصبی کانولوشنی (CNN) و پیشگام بینایی ماشین',
+                    accent: 'from-rose-500 to-pink-600',
+                    achievements: [
+                        'طراحی شبکه‌های عصبی کانولوشنی (CNN) که پایه پردازش تصویر و بینایی ماشین هستند',
+                        'ساخت سیستم LeNet برای تشخیص خودکار ارقام دست‌نویس در چک‌های بانکی',
+                        'دریافت جایزه تورینگ در سال ۲۰۱۸ به همراه هینتون و بنجیو'
+                    ],
+                    quote: 'هوش مصنوعی آینده باید مانند کودکان و حیوانات، از طریق مشاهده جهان یاد بگیرد.'
+                },
+                {
+                    id: 'bengio',
+                    name: 'یوشوا بنجیو',
+                    enName: 'Yoshua Bengio',
+                    initials: 'یب',
+                    group: 'godfathers',
+                    groupLabel: 'پدرخوانده یادگیری عمیق',
+                    era: 'متولد ۱۹۶۴',
+                    role: 'پیشگام مدل‌های زبانی عصبی و مکانیزم توجه (Attention)',
+                    accent: 'from-emerald-500 to-green-600',
+                    achievements: [
+                        'پژوهش‌های بنیادین در یادگیری بازنمایی و مدل‌سازی زبان با شبکه‌های عصبی',
+                        'توسعه مکانیزم توجه (Attention) که سنگ‌بنای معماری ترنسفورمر شد',
+                        'دریافت جایزه تورینگ (۲۰۱۸) و فعالیت گسترده در حوزه ایمنی هوش مصنوعی'
+                    ],
+                    quote: 'پیشرفت علمی زمانی بیشترین ارزش را دارد که در خدمت رفاه و ایمنی کل بشریت باشد.'
+                },
+                {
+                    id: 'hassabis',
+                    name: 'دمیس هاسابیس',
+                    enName: 'Demis Hassabis',
+                    initials: 'ده',
+                    group: 'modern',
+                    groupLabel: 'رهبر عصر مدرن',
+                    era: 'متولد ۱۹۷۶',
+                    role: 'هم‌بنیان‌گذار DeepMind و برنده جایزه نوبل شیمی',
+                    accent: 'from-sky-500 to-indigo-600',
+                    achievements: [
+                        'تأسیس آزمایشگاه DeepMind با هدف حل مسئله هوش و تسریع کشفیات علمی',
+                        'رهبری پروژه AlphaGo که نخستین بار قهرمان جهان را در بازی پیچیده Go شکست داد',
+                        'رهبری پروژه AlphaFold برای پیش‌بینی ساختار سه‌بعدی پروتئین‌ها و دریافت نوبل شیمی (۲۰۲۴)'
+                    ],
+                    quote: 'هوش مصنوعی می‌تواند قدرتمندترین ابزار تاریخ بشر برای کشف اسرار علم باشد.'
+                }
+            ];
+
+            // ==========================================
+            // 2. THEME TOGGLE (DARK / LIGHT MODE)
+            // ==========================================
+            const htmlEl = document.documentElement;
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const themeLabel = document.getElementById('theme-label');
+
+            function updateThemeUI() {
+                const isDark = htmlEl.classList.contains('dark');
+                if (themeLabel) {
+                    themeLabel.textContent = isDark ? 'حالت روز' : 'حالت شب';
+                }
+            }
+
+            if (themeToggleBtn) {
+                themeToggleBtn.addEventListener('click', () => {
+                    htmlEl.classList.toggle('dark');
+                    updateThemeUI();
+                });
+            }
+            updateThemeUI();
+
+            // ==========================================
+            // 3. INTERACTIVE CORE BRANCHES
+            // ==========================================
+            const branchTabsContainer = document.getElementById('branch-tabs');
+            const branchDetailContainer = document.getElementById('branch-detail');
+            let activeBranchId = branchesData[0].id;
+
+            const colorClasses = {
+                indigo: {
+                    activeTab: 'bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-600/25',
+                    badge: 'bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800',
+                    iconBg: 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400',
+                    dot: 'bg-indigo-500'
+                },
+                cyan: {
+                    activeTab: 'bg-cyan-600 text-white border-cyan-600 shadow-lg shadow-cyan-600/25',
+                    badge: 'bg-cyan-100 dark:bg-cyan-950/80 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800',
+                    iconBg: 'bg-cyan-100 dark:bg-cyan-900/50 text-cyan-600 dark:text-cyan-400',
+                    dot: 'bg-cyan-500'
+                },
+                violet: {
+                    activeTab: 'bg-violet-600 text-white border-violet-600 shadow-lg shadow-violet-600/25',
+                    badge: 'bg-violet-100 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800',
+                    iconBg: 'bg-violet-100 dark:bg-violet-900/50 text-violet-600 dark:text-violet-400',
+                    dot: 'bg-violet-500'
+                },
+                emerald: {
+                    activeTab: 'bg-emerald-600 text-white border-emerald-600 shadow-lg shadow-emerald-600/25',
+                    badge: 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+                    iconBg: 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400',
+                    dot: 'bg-emerald-500'
+                }
+            };
+
+            function renderBranches() {
+                if (!branchTabsContainer || !branchDetailContainer) return;
+
+                branchTabsContainer.innerHTML = branchesData.map(branch => {
+                    const isActive = branch.id === activeBranchId;
+                    const theme = colorClasses[branch.color];
+                    const tabClass = isActive
+                        ? theme.activeTab
+                        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500';
+
+                    return `
+                        <button type="button" data-branch="${branch.id}" role="tab" aria-selected="${isActive}"
+                            class="branch-tab-btn flex flex-col items-start text-right p-4 rounded-2xl border transition-all duration-200 cursor-pointer ${tabClass}">
+                            <div class="mb-2 opacity-90">${branch.icon}</div>
+                            <span class="font-bold text-sm sm:text-base">${branch.title}</span>
+                            <span class="text-xs opacity-75 mt-0.5 font-normal" dir="ltr">${branch.enTitle}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                const current = branchesData.find(b => b.id === activeBranchId) || branchesData[0];
+                const theme = colorClasses[current.color];
+
+                branchDetailContainer.innerHTML = `
+                    <div class="animate-fade-in grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                        <div class="lg:col-span-7 space-y-4">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl flex items-center justify-center ${theme.iconBg}">
+                                    ${current.icon}
+                                </div>
+                                <div>
+                                    <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">${current.title}</h3>
+                                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" dir="ltr">${current.enTitle}</p>
+                                </div>
+                                <span class="mr-auto px-3 py-1 rounded-full text-xs font-semibold border ${theme.badge}">
+                                    ${current.badge}
+                                </span>
+                            </div>
+                            <p class="text-base font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
+                                ${current.summary}
+                            </p>
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                                ${current.details}
+                            </p>
+                        </div>
+
+                        <div class="lg:col-span-5 rounded-2xl p-5 bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+                            <h4 class="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full ${theme.dot}"></span>
+                                کاربردهای واقعی در زندگی روزمره
+                            </h4>
+                            <ul class="space-y-3">
+                                ${current.examples.map(ex => `
+                                    <li class="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+                                        <svg class="w-4 h-4 mt-1 shrink-0 text-indigo-500 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span>${ex}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+
+                branchTabsContainer.querySelectorAll('.branch-tab-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activeBranchId = btn.dataset.branch;
+                        renderBranches();
+                    });
+                });
+            }
+
+            // ==========================================
+            // 4. INTERACTIVE TIMELINE
+            // ==========================================
+            const timelineList = document.getElementById('timeline-list');
+            const timelineFilterBtns = document.querySelectorAll('.timeline-filter-btn');
+            let activeEra = 'all';
+            let expandedTimelineId = 't1950';
+
+            function renderTimeline() {
+                if (!timelineList) return;
+
+                const filtered = activeEra === 'all'
+                    ? timelineData
+                    : timelineData.filter(item => item.era === activeEra);
+
+                timelineList.innerHTML = filtered.map(item => {
+                    const isExpanded = item.id === expandedTimelineId;
+                    return `
+                        <div class="relative group">
+                            <!-- Timeline Dot -->
+                            <span class="absolute -right-[33px] sm:-right-[49px] top-6 w-4 h-4 rounded-full border-4 border-slate-50 dark:border-slate-950 ${isExpanded ? 'bg-cyan-500 scale-125' : 'bg-indigo-500'} transition-all"></span>
+
+                            <button type="button" data-tid="${item.id}"
+                                class="timeline-card-btn w-full text-right rounded-2xl p-5 sm:p-6 bg-white dark:bg-slate-900/80 border ${isExpanded ? 'border-indigo-500 dark:border-cyan-500/70 shadow-lg shadow-indigo-500/10' : 'border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-slate-700'} transition-all cursor-pointer">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="px-3 py-1 rounded-lg text-xs sm:text-sm font-extrabold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                                            ${item.year}
+                                        </span>
+                                        <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
+                                            ${item.eraLabel}
+                                        </span>
+                                    </div>
+                                    <svg class="w-5 h-5 text-slate-400 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-indigo-500 dark:text-cyan-400' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </div>
+
+                                <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-1.5">
+                                    ${item.title}
+                                </h3>
+                                <p class="text-xs sm:text-sm font-medium text-indigo-600 dark:text-cyan-400 mb-2">
+                                    چهره‌های کلیدی: ${item.people}
+                                </p>
+                                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                                    ${item.shortDesc}
+                                </p>
+
+                                ${isExpanded ? `
+                                    <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-300 leading-relaxed animate-fade-in">
+                                        ${item.fullDesc}
+                                    </div>
+                                ` : ''}
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+                timelineList.querySelectorAll('.timeline-card-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const tid = btn.dataset.tid;
+                        expandedTimelineId = expandedTimelineId === tid ? null : tid;
+                        renderTimeline();
+                    });
+                });
+            }
+
+            timelineFilterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeEra = btn.dataset.era;
+                    timelineFilterBtns.forEach(b => {
+                        b.className = 'timeline-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400';
+                    });
+                    btn.className = 'timeline-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-indigo-600 text-white shadow-md shadow-indigo-600/25';
+                    renderTimeline();
+                });
+            });
+
+            // ==========================================
+            // 5. FILTERABLE PIONEERS GRID & MODAL
+            // ==========================================
+            const pioneersGrid = document.getElementById('pioneers-grid');
+            const pioneerFilterBtns = document.querySelectorAll('.pioneer-filter-btn');
+            const modalEl = document.getElementById('pioneer-modal');
+            const modalContent = document.getElementById('modal-content');
+            const modalCloseBtn = document.getElementById('modal-close');
+            let activePioneerGroup = 'all';
+
+            function openPioneerModal(pioneerId) {
+                const person = pioneersData.find(p => p.id === pioneerId);
+                if (!person || !modalEl || !modalContent) return;
+
+                modalContent.innerHTML = `
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${person.accent} flex items-center justify-center text-white text-xl font-black shadow-lg shrink-0">
+                            ${person.initials}
+                        </div>
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 mb-1">
+                                ${person.groupLabel} • ${person.era}
+                            </span>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">${person.name}</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400" dir="ltr">${person.enName}</p>
+                        </div>
+                    </div>
+
+                    <p class="text-sm sm:text-base font-semibold text-indigo-600 dark:text-cyan-400 mb-4">
+                        ${person.role}
+                    </p>
+
+                    <div class="mb-5">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">مهم‌ترین دستاوردها</h4>
+                        <ul class="space-y-2.5">
+                            ${person.achievements.map(ach => `
+                                <li class="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 dark:bg-cyan-400 mt-2 shrink-0"></span>
+                                    <span>${ach}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+
+                    <blockquote class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border-r-4 border-indigo-500 text-sm italic text-slate-600 dark:text-slate-300 leading-relaxed">
+                        «${person.quote}»
+                    </blockquote>
+                `;
+
+                modalEl.classList.remove('hidden');
+                modalEl.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closePioneerModal() {
+                if (!modalEl) return;
+                modalEl.classList.add('hidden');
+                modalEl.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+
+            if (modalCloseBtn) {
+                modalCloseBtn.addEventListener('click', closePioneerModal);
+            }
+            if (modalEl) {
+                modalEl.addEventListener('click', (e) => {
+                    if (e.target === modalEl) closePioneerModal();
+                });
+            }
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closePioneerModal();
+            });
+
+            function renderPioneers() {
+                if (!pioneersGrid) return;
+
+                const filtered = activePioneerGroup === 'all'
+                    ? pioneersData
+                    : pioneersData.filter(p => p.group === activePioneerGroup);
+
+                pioneersGrid.innerHTML = filtered.map(person => `
+                    <button type="button" data-pid="${person.id}"
+                        class="pioneer-card-btn group text-right rounded-2xl p-5 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-cyan-500/70 shadow-sm hover:shadow-xl hover:shadow-indigo-500/10 transition-all duration-200 hover:-translate-y-1 cursor-pointer flex flex-col justify-between h-full">
+                        <div>
+                            <div class="flex items-center justify-between gap-3 mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${person.accent} flex items-center justify-center text-white font-extrabold text-base shadow-md">
+                                    ${person.initials}
+                                </div>
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                    ${person.era}
+                                </span>
+                            </div>
+
+                            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-cyan-400 transition-colors">
+                                ${person.name}
+                            </h3>
+                            <p class="text-xs text-slate-400 mb-2" dir="ltr">${person.enName}</p>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                                ${person.role}
+                            </p>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold text-indigo-600 dark:text-cyan-400">
+                            <span>مشاهده دستاوردها</span>
+                            <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                        </div>
+                    </button>
+                `).join('');
+
+                pioneersGrid.querySelectorAll('.pioneer-card-btn').forEach(btn => {
+                    btn.addEventListener('click', () => openPioneerModal(btn.dataset.pid));
+                });
+            }
+
+            pioneerFilterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activePioneerGroup = btn.dataset.group;
+                    pioneerFilterBtns.forEach(b => {
+                        b.className = 'pioneer-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400';
+                    });
+                    btn.className = 'pioneer-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-indigo-600 text-white shadow-md shadow-indigo-600/25';
+                    renderPioneers();
+                });
+            });
+
+            // Initial Render
+            renderBranches();
+            renderTimeline();
+            renderPioneers();
+        })();
+    </script>
+</body>
+</html>
